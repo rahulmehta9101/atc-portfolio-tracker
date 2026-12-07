@@ -1,0 +1,9 @@
+{
+  "name": "ATC Portfolio Tracker",
+  "short_name": "ATC Portfolio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F2F4F8",
+  "theme_color": "#2338A8",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

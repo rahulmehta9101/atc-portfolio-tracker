@@ -1,0 +1,54 @@
+{
+  "name": "atc-portfolio-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ATC Portfolio Tracker",
+  "keywords": [
+    "ATC",
+    "Portfolio",
+    "Tracker"
+  ],
+  "homepage": "https://github.com/rahulmehta9101/atc-portfolio-tracker#readme",
+  "bugs": {
+    "url": "https://github.com/rahulmehta9101/atc-portfolio-tracker/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rahulmehta9101/atc-portfolio-tracker.git"
+  },
+  "license": "ISC",
+  "author": "ATC",
+  "type": "module",
+  "main": "backend/simple-api.mjs",
+  "scripts": {
+    "postinstall": "node scripts/copy-vendor.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite --config frontend/vite.config.js",
+    "dev:server": "node backend/simple-api.mjs",
+    "build": "vite build --config frontend/vite.config.js",
+    "preview": "vite preview --config frontend/vite.config.js",
+    "start": "node scripts/start.mjs",
+    "server": "node backend/simple-api.mjs",
+    "users": "node backend/scripts/users.mjs"
+  },
+  "dependencies": {
+    "jszip": "3.10.1",
+    "lightweight-charts": "4.2.3",
+    "nodemailer": "10.6.2",
+    "pdfjs-dist": "3.11.174",
+    "pg": "8.23.1",
+    "puppeteer-core": "26.0.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "xlsx-js-style": "1.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "prettier": "^3.10.2",
+    "vite": "5.4.21"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

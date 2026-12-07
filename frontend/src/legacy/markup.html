@@ -1,0 +1,197 @@
+<aside class="side">
+  <div class="brand">
+    <button type="button" class="mark pf-logo" id="pf-logo" aria-label="Profile menu" aria-haspopup="menu" aria-expanded="false" aria-controls="pf-menu" title="Profile and settings">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2 15l5-5 3.5 3.5L18 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 6h5v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="brand-text">
+      <h1>ATC Portfolio Tracker</h1>
+      <small>Family investments</small>
+    </div>
+    <button class="side-toggle" id="side-toggle" type="button" aria-controls="tabs" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M6 2.5v11" stroke="currentColor" stroke-width="1.4"/><path class="chev" d="M11 6l-2 2 2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="side-sec">
+    <nav class="tabs" aria-label="Pages and portfolios" id="tabs"></nav>
+  </div>
+</aside>
+
+<main class="main">
+<div class="idx-tape" id="idx-tape" role="marquee" aria-label="Market indices"><button type="button" class="tape-nav" data-tn="1" aria-label="Scroll indices left" title="Move left">‹</button><div class="idx-tape-view" id="idx-tape-view" title="Drag left or right · click to go back to the top"><div class="idx-tape-track" id="idx-tape-track"></div></div><button type="button" class="tape-nav" data-tn="-1" aria-label="Scroll indices right" title="Move right">›</button></div>
+<div class="mini-band" id="mini" aria-hidden="true"><div class="mini-in"><section class="summary stuck" id="mini-sum"></section></div></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <nav class="topnav" aria-label="Sections" id="topnav">
+      <button type="button" class="tn-item" data-view="import" id="tn-import" title="Add a portfolio"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 11v1.5a1.5 1.5 0 001.5 1.5h8a1.5 1.5 0 001.5-1.5V11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Import</button>
+      <button type="button" class="tn-item" data-view="analytics" id="tn-analytics"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 4v8M8 2.5v9.5M12 6v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="2.8" y="6" width="2.4" height="4" rx=".6" fill="currentColor"/><rect x="6.8" y="4" width="2.4" height="5" rx=".6" fill="currentColor"/><rect x="10.8" y="7.5" width="2.4" height="3" rx=".6" fill="currentColor"/></svg>Analytics</button>
+      <div class="tn-more" id="tn-more">
+        <button type="button" class="tn-item tn-drop" id="tn-drop" aria-haspopup="menu" aria-expanded="false" aria-controls="tn-menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.2" y="2.2" width="4.6" height="4.6" rx="1.2" stroke="currentColor" stroke-width="1.4"/><rect x="9.2" y="2.2" width="4.6" height="4.6" rx="1.2" stroke="currentColor" stroke-width="1.4"/><rect x="2.2" y="9.2" width="4.6" height="4.6" rx="1.2" stroke="currentColor" stroke-width="1.4"/><rect x="9.2" y="9.2" width="4.6" height="4.6" rx="1.2" stroke="currentColor" stroke-width="1.4"/></svg><span id="tn-drop-l">More</span><svg class="tn-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5l3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="tn-menu" id="tn-menu" role="menu" aria-label="More sections" hidden>
+          <button type="button" class="tn-mi" role="menuitem" data-view="reports" id="tn-reports"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 1.8h5.2L12.5 5v9.2H4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 2v3.3h3.3M6.3 8.3h3.9M6.3 11h3.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="tn-mt"><b>Reports</b><small>Trade history, capital gains, P&amp;L, dividends</small></span></button>
+          <button type="button" class="tn-mi" role="menuitem" data-view="audit" id="tn-audit"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.5 9l1.8 1.8L10.8 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tn-mt"><b>Audit</b><small>Check holdings against a broker statement</small></span></button>
+          <button type="button" class="tn-mi" role="menuitem" data-view="tools" id="tn-tools"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.2 2.3a3.3 3.3 0 00-3.9 4.4L2.4 10.6a1.4 1.4 0 002 2l3.9-3.9a3.3 3.3 0 004.4-3.9l-2 2-1.8-.3-.3-1.8 1.6-2.4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tn-mt"><b>Tools</b><small>Live prices, symbols, valuations</small></span></button>
+          <button type="button" class="tn-mi" role="menuitem" data-view="daytrades" id="tn-daytrades"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 13V3M2.5 5.5L5 3l2.5 2.5M11 3v10M8.5 10.5L11 13l2.5-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tn-mt"><b>Day trades</b><small>Every trade of a day, account by account</small></span></button>
+          <button type="button" class="tn-mi" role="menuitem" data-view="dayreport" id="tn-dayreport"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 4l5.5 4.2L13.5 4" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tn-mt"><b>Day report</b><small>How the portfolio did today, ready to email</small></span></button>
+          <button type="button" class="tn-mi" role="menuitem" data-view="performance" id="tn-performance"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 13.5h12M3.5 11l3-3.5 2.5 2 4-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tn-mt"><b>Performance</b><small>XIRR, gains and income since the first trade</small></span></button>
+          <button type="button" class="tn-mi" role="menuitem" data-view="slbm" id="tn-slbm"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 5.5h9l-2.5-2.5M13.5 10.5h-9l2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tn-mt"><b>SLBM list</b><small>Lending demand for your shares, next two months</small></span></button>
+          <button type="button" class="tn-mi" role="menuitem" data-view="help" id="tn-help"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 013.7.5c0 1.3-1.9 1.6-1.9 2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".8" fill="currentColor"/></svg><span class="tn-mt"><b>Help</b><small>What each number means</small></span></button>
+        </div>
+      </div>
+    </nav>
+    <button type="button" class="asof" id="asof" data-view="tools" title="Live prices"></button>
+    <button type="button" class="theme-btn sup-btn" id="sup-btn" aria-haspopup="dialog" title="Customer support"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.8 9V7.6a5.2 5.2 0 0110.4 0V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="1.8" y="8.4" width="2.6" height="4" rx="1.1" stroke="currentColor" stroke-width="1.4"/><rect x="11.6" y="8.4" width="2.6" height="4" rx="1.1" stroke="currentColor" stroke-width="1.4"/><path d="M12.9 12.4c0 1.2-1.4 2-3.4 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="theme-lab">Support</span><span class="sup-badge" id="sup-badge" hidden></span></button>
+    <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false" title="Switch to dark mode" aria-label="Dark mode">
+      <svg class="i-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.2 9.6A5.6 5.6 0 016.4 2.8a5.6 5.6 0 106.8 6.8z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span class="theme-lab">Dark</span>
+    </button>
+    <button type="button" class="pf-btn" id="pf-btn" aria-label="Profile menu" aria-haspopup="menu" aria-expanded="false" aria-controls="pf-menu" title="Profile and settings"><span class="pf-av" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M2 15l5-5 3.5 3.5L18 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 6h5v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><svg class="pf-car" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</header>
+<div class="tn-menu pf-menu" id="pf-menu" role="menu" aria-label="Profile and settings" hidden>
+  <div class="pf-head"><span class="pf-circ" id="pf-init" aria-hidden="true">A</span><span class="pf-who"><small class="pf-k" id="pf-k" hidden>Logged in as</small><b id="pf-name">ATC Family &amp; Office</b><small id="pf-role">Signed in with Claude</small><small id="pf-email" hidden></small></span></div>
+  <button type="button" class="tn-mi" role="menuitem" data-pf="account" id="pf-account" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5.5" r="2.8" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 14c.6-2.7 2.7-4.2 5.2-4.2s4.6 1.5 5.2 4.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Account &amp; sharing</span></button>
+  <button type="button" class="tn-mi" role="menuitem" data-pf="server" id="pf-server" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><ellipse cx="8" cy="3.5" rx="5.5" ry="2" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 3.5v9c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2v-9M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2" stroke="currentColor" stroke-width="1.4"/></svg><span id="pf-server-l">Server</span></button>
+  <div class="pf-sep" role="separator" id="pf-sep-acc" hidden></div>
+  <button type="button" class="tn-mi" role="menuitem" data-pf="support"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.8 9V7.6a5.2 5.2 0 0110.4 0V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="2" y="8.6" width="2.6" height="3.8" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="11.4" y="8.6" width="2.6" height="3.8" rx="1" stroke="currentColor" stroke-width="1.4"/></svg><span>Support</span></button>
+  <button type="button" class="tn-mi" role="menuitemcheckbox" aria-checked="false" data-pf="theme" id="pf-theme"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.2 9.6A5.6 5.6 0 016.4 2.8a5.6 5.6 0 106.8 6.8z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span id="pf-theme-sub">Dark mode</span></button>
+  <div class="pf-sep" role="separator"></div>
+  <button type="button" class="tn-mi" role="menuitem" data-pf="ai"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8l1.3 3.4 3.4 1.3-3.4 1.3L8 11.2 6.7 7.8 3.3 6.5l3.4-1.3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M12.6 10.6l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor"/></svg><span>Ask AI</span></button>
+  <button type="button" class="tn-mi" role="menuitem" data-pf="ca" id="pf-ca"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.2" y="3" width="11.6" height="10.8" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M2.2 6.4h11.6" stroke="currentColor" stroke-width="1.4"/></svg><span>Corporate actions</span><span class="pf-n" id="pf-ca-n" hidden></span></button>
+  <button type="button" class="tn-mi" role="menuitem" data-pf="tools"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Tools</span></button>
+  <button type="button" class="tn-mi" role="menuitem" data-pf="versions" id="pf-versions" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 2.5v3h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 5v3.2l2 1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Versions</span></button>
+  <button type="button" class="tn-mi" role="menuitem" data-pf="help"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4"/><path d="M6.4 6.3a1.7 1.7 0 113.2.8c-.4.6-1.6 1-1.6 2M8 11.4v.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Help</span></button>
+  <div class="pf-sep" role="separator" id="pf-sep-out" hidden></div>
+  <button type="button" class="tn-mi" role="menuitem" data-pf="logout" id="pf-logout" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 2.5h-3v11h3M10.5 5l3 3-3 3M13.2 8H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Log out</span></button>
+</div>
+</div>
+<nav class="mnav" id="mnav" aria-label="Sections">
+  <button type="button" data-mnav="home"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 7.2L8 2.8l5.5 4.4V13a.7.7 0 01-.7.7H9.6V10H6.4v3.7H3.2a.7.7 0 01-.7-.7z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Holdings</span></button>
+  <button type="button" data-mnav="analytics"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14h12M4 11V7M7 11V4M10 11V8M13 11V5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Analytics</span></button>
+  <button type="button" data-mnav="reports"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 1.8h5.2L12.5 5v9.2H4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 8h4.5M6 10.5h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Reports</span></button>
+  <button type="button" data-mnav="audit"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 9l1.8 1.8L10.8 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Audit</span></button>
+  <button type="button" data-mnav="more" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg><span>More</span><b class="mnav-badge" id="mnav-badge" hidden></b></button>
+</nav>
+<div class="mmore" id="mmore" hidden>
+  <div class="mmore-sheet" role="menu" aria-label="More">
+    <button type="button" data-mgo="import"><b>Import</b><small>Contract notes, MProfit reports, add a portfolio</small></button>
+    <button type="button" data-mgo="ai"><b>Ask AI</b><small>Ask about any share or your portfolio</small></button>
+    <button type="button" data-mgo="ca"><b>Corporate actions <em id="mmore-ca"></em></b><small>Upcoming and ready-to-add dividends, bonus, splits</small></button>
+    <button type="button" data-mgo="tools"><b>Tools</b><small>Live prices, symbols, valuations</small></button>
+    <button type="button" data-mgo="daytrades"><b>Day trades</b><small>Every buy and sell on one day, account by account</small></button>
+    <button type="button" data-mgo="dayreport"><b>Day report</b><small>How the portfolio did today, ready to email</small></button>
+    <button type="button" data-mgo="performance"><b>Performance</b><small>XIRR, gains and income since the first trade</small></button>
+    <button type="button" data-mgo="slbm"><b>SLBM list</b><small>Lending demand for your shares, next two months</small></button>
+    <button type="button" data-mgo="help"><b>Help</b><small>What each number means</small></button>
+    <button type="button" data-mgo="support"><b>Support</b><small>Send a question or a problem</small></button>
+    <button type="button" data-mgo="theme"><b id="mmore-theme">Dark mode</b><small>Switch the colours</small></button>
+  </div>
+</div>
+<dialog class="sup-dlg side-panel" id="sup-dlg" aria-labelledby="sup-title"></dialog>
+<dialog class="sup-dlg caup-dlg side-panel" id="caup-dlg" aria-labelledby="caup-title"></dialog>
+<dialog class="sup-dlg ai-dlg side-panel" id="ai-dlg" aria-labelledby="ai-title"></dialog>
+<dialog class="sup-dlg ch-dlg side-panel" id="ch-dlg" aria-labelledby="ch-title"></dialog>
+<button type="button" class="ca-fab ai-fab" id="ai-btn" aria-haspopup="dialog" aria-label="Ask AI about any share"><span class="ca-fab-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 4.5A2.5 2.5 0 015.5 2h7A2.5 2.5 0 0115 4.5v5a2.5 2.5 0 01-2.5 2.5H8l-3.5 3v-3h0A1.5 1.5 0 013 10.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4.6l.7 1.6 1.6.7-1.6.7L9 9.2l-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor"/></svg></span><span class="ca-fab-txt"><b>Ask AI</b></span></button>
+<button type="button" class="ca-fab" id="caup-btn" aria-haspopup="dialog" aria-label="Upcoming corporate actions"><span class="ca-fab-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 6.5h12M5.5 1.8v2.6M10.5 1.8v2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M6.5 10.2l1.2 1.2 2.3-2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ca-fab-txt"><b>Corporate actions</b></span><span class="ca-fab-n" id="caup-count" hidden></span></button>
+<div class="wrap">
+
+  <div class="idx-strip" id="idx-strip" role="list" aria-label="Market indices"></div>
+  <div class="idx-pick" id="idx-pick" hidden></div>
+  <div class="demo-note" id="demo-note" hidden></div>
+  <section class="summary" id="summary" aria-live="polite"></section>
+
+  <section class="analysis" id="analysis" hidden>
+    <div class="an-bar">
+      <div>
+        <h2>Analytics</h2>
+        <div class="note">How your portfolios move over time, and how they compare. Chart history is simulated from current holdings.</div>
+      </div>
+      <div class="an-controls">
+        <label class="sel" for="an-pf">Portfolio <select id="an-pf"></select></label>
+        <label class="sel" for="an-type">Investment type <select id="an-type"></select></label>
+        <div class="seg" role="group" aria-label="Time range" id="an-range">
+          <button type="button" data-range="22">1M</button>
+          <button type="button" data-range="66">3M</button>
+          <button type="button" data-range="130">6M</button>
+          <button type="button" data-range="250">1Y</button>
+          <button type="button" data-range="0" title="Since the first investment">All</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div><span class="eyebrow" id="cd-label">Day-wise gain / loss · daily candles</span><div class="ph-val" id="cd-val"></div><div class="ph-sub" id="cd-sub"></div></div>
+        <div class="legend"><span><i class="box" style="--c:var(--gain)"></i>Gain that day</span><span><i class="box" style="--c:var(--loss)"></i>Loss that day</span></div>
+      </div>
+      <div class="chart tall" id="candle-chart"></div>
+      <p class="chart-note">Each candle is one trading day of your <b>total gain / loss</b> (current value − amount invested): open, high, low and close for that day. The scale on the right is in ₹. A candle is <b>green</b> when the portfolio made a profit that day (closed above the previous day's close) and <b>red</b> when it made a loss.</p>
+      <div class="daystats" id="daystats"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><span class="eyebrow" id="al-label">Asset allocation</span><div class="ph-sub" id="al-sub"></div></div></div>
+      <div id="al-body" class="al-body"></div>
+    </div>
+
+    <div class="panel" id="bd-panel">
+      <div class="panel-head">
+        <div><span class="eyebrow" id="bd-label">Breakdown</span><div class="ph-sub">Long term vs short term, sector and market cap</div></div>
+        <div class="seg" role="group" aria-label="Breakdown" id="bd-tabs">
+          <button type="button" data-bd="term">Long / short term</button>
+          <button type="button" data-bd="sector">Sector</button>
+          <button type="button" data-bd="cap">Market cap</button>
+        </div>
+      </div>
+      <div id="bd-body"></div>
+    </div>
+
+    <div class="panel" id="perf-panel">
+      <div class="panel-head"><div><span class="eyebrow" id="perf-label">Stock performance</span><div class="ph-sub" id="perf-sub"></div></div></div>
+      <div class="perf-ctl" id="perf-ctl"></div>
+      <div id="perf-body"></div>
+    </div>
+
+    <div class="split" id="split"></div>
+  </section>
+
+  <section class="misc" id="misc" hidden></section>
+
+  <section class="holdings" id="holdings">
+    <div class="atabs" id="atabs" role="tablist" aria-label="Investment type"></div>
+    <div class="sec-head">
+      <div>
+        <h2 id="hold-title">Holdings</h2>
+        <div class="note" id="hold-note"></div>
+      </div>
+      <div class="hold-tools">
+      <label class="search" id="search-box">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="Search by name" autocomplete="off" aria-label="Search holdings">
+      </label>
+      <div class="actions" id="sort-wrap">
+        <button type="button" class="btn" id="sort-btn" aria-haspopup="true" aria-expanded="false" aria-controls="sort-menu">Sort: <b id="sort-lbl">Investment</b> <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="act-menu sort-menu" id="sort-menu" role="menu" hidden></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="act-btn" aria-haspopup="true" aria-expanded="false" aria-controls="act-menu">Actions <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="act-menu" id="act-menu" role="menu" hidden>
+          <label class="act-item" for="opt-zero"><input type="checkbox" id="opt-zero" role="menuitemcheckbox"><span><b>Show zero holdings <em id="zero-count"></em></b><small>Stocks bought and later sold fully, shown with 0 quantity and the profit or loss booked.</small></span></label>
+        <div id="act-mtf" hidden></div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div id="mtf-panel" hidden></div>
+    <div class="alloc" id="hold-alloc" role="img" hidden></div>
+    <div class="tbl-box"><table id="tbl"></table></div>
+    <div class="tot-float" id="tot-float" hidden><div class="tot-float-in" id="tot-float-in"><table id="tbl-float"></table></div></div>
+    <div class="movers" id="movers" hidden></div>
+  </section>
+
+  <p class="foot">Amounts in ₹. Analytics chart history is simulated from current holdings. See Help for how each number is calculated.</p>
+</div>
+</main>
+
+<div class="overlay" id="overlay" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" hidden></aside>

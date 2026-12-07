@@ -1,0 +1,168 @@
+/* Styles for the parts this project adds around the tracker (sign-in screen, Data button). Uses the tracker's own colour tokens. */
+.legacy-root{display:contents}
+.sh-gate{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);padding:24px max(16px,env(safe-area-inset-left,0px))}
+.sh-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;display:grid;gap:14px;justify-items:start}
+.sh-card h1{margin:0;font:600 22px/1.2 "Bricolage Grotesque",var(--f-body,system-ui),sans-serif}
+.sh-mark{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center}
+.sh-lead{margin:0;color:var(--muted)}
+.sh-err{margin:0;color:#C2372F;font-size:13px}
+.sh-btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 12px;cursor:pointer;text-align:left}
+.sh-btn:hover:not(:disabled){border-color:var(--accent)}
+.sh-btn:disabled{opacity:.55;cursor:default}
+.sh-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .sh-btn.primary{color:#0C1120}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sh-btn.primary{color:#0C1120}}
+.sh-link{font:inherit;font-size:12.5px;background:none;border:0;color:var(--accent);padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.sh-bar{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;font-family:var(--f-body,system-ui);display:flex;gap:6px;align-items:flex-end;max-width:calc(100vw - 24px)}
+@media (max-width:899px){.sh-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+.sh-data,.sh-acc{min-width:0}   /* both panels open above the bar, from its left edge */
+.sh-ell{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-viewing{color:var(--accent);border-color:var(--accent)}
+.sh-tag{margin-left:6px;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:1px 6px;color:var(--muted)}
+.sh-auth{justify-items:stretch}
+.sh-auth .sh-mark,.sh-auth .sh-link{justify-self:start}
+.sh-tabs{display:flex;gap:4px;background:var(--sunken);border-radius:10px;padding:3px}
+.sh-tabs button{flex:1;font:inherit;font-size:13px;border:0;background:none;color:var(--muted);padding:7px 8px;border-radius:8px;cursor:pointer}
+.sh-tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(19,26,46,.12)}
+.sh-field{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.sh-field input,.sh-input,.sh-linkbox{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:9px 10px;width:100%;box-sizing:border-box}
+.sh-field input:focus,.sh-input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.sh-linkbox{font-size:12px;padding:6px 8px}
+.sh-wide{text-align:center;justify-content:center}
+.sh-data-btn{display:flex;align-items:center;gap:6px;font:500 12px/1 var(--f-body,system-ui);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 11px;cursor:pointer;box-shadow:0 2px 8px rgba(19,26,46,.08)}
+.sh-data-btn:hover,.sh-data-btn[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+.sh-panel{position:absolute;left:0;bottom:calc(100% + 8px);width:min(340px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;box-shadow:0 12px 32px rgba(19,26,46,.18);font-size:13px}
+.sh-k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sh-sub{font-size:12px;color:var(--muted);word-break:break-all}
+.sh-h{margin-top:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.sh-confirm{border:1px solid var(--line);background:var(--sunken);border-radius:10px;padding:10px;display:grid;gap:8px}
+.sh-confirm p{margin:0;word-break:break-word}
+.sh-btns{display:flex;gap:6px}
+.sh-roles{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.sh-roles li{display:flex;align-items:center;gap:8px;min-width:0}
+.sh-roles span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-roles em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.sh-x{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px}
+.sh-add{display:flex;gap:6px}
+.sh-add input{flex:1;min-width:0}
+.sh-add input,.sh-add select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 8px}
+.sh-msg{margin:0;font-size:12.5px;color:var(--muted)}
+
+.sh-pw{position:relative;display:block}
+.sh-pw input{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:9px 42px 9px 10px;width:100%;box-sizing:border-box}
+.sh-pw input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.sh-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--muted);border-radius:7px;cursor:pointer;padding:0}
+.sh-eye:hover,.sh-eye[aria-pressed="true"]{color:var(--accent)}
+.sh-eye:focus-visible{outline:2px solid var(--accent)}
+.sh-in-wrap input{font-size:13px;padding-top:7px;padding-bottom:7px}
+
+/* the bar over the tracker while a visitor looks at the demo portfolio */
+.sh-demo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;font-family:var(--f-body,system-ui);
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;
+  padding:10px 14px;border-radius:14px;background:var(--surface);color:var(--ink);border:1.5px solid var(--accent);box-shadow:0 8px 28px rgba(19,26,46,.22)}
+.sh-demo p{margin:0;display:grid;gap:1px;font-size:13px}
+.sh-demo p span{color:var(--muted);font-size:12.5px}
+.sh-demo-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+@media (max-width:899px){.sh-demo{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+
+/* OTP countdown (CodeTimer.jsx), used on the verify screen and the reset-password step */
+.otp-timer{margin:0;font-size:13px;color:var(--muted,#5b6478);font-variant-numeric:tabular-nums}
+.otp-timer b{font-weight:700;color:inherit}
+.otp-timer.otp-soon{color:#b54708}
+.otp-timer.otp-expired{color:#b42318}
+.otp-resend{background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer}
+.otp-resend:disabled{opacity:.6;cursor:default}
+
+/* ---- skeleton loading screen (components/Skeleton.jsx): the tracker's layout in grey, with a shimmer ---- */
+.sk{min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--f-body,system-ui)}
+.sk-cover{position:fixed;inset:0;z-index:1000;overflow:hidden;transition:opacity .25s ease}
+.sk-leaving{opacity:0;pointer-events:none}
+.sk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sk-b{display:block;flex:none;max-width:100%;border-radius:5px;background:var(--sunken);position:relative;overflow:hidden}
+.sk-b::after{content:"";position:absolute;inset:0;transform:translateX(-100%);animation:sk-shine 1.4s ease-in-out infinite;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+:root[data-theme="dark"] .sk-b::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sk-b::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent)}}
+@keyframes sk-shine{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.sk-b::after{animation:none;display:none}.sk-cover{transition:none}}
+.sk-col{display:flex;flex-direction:column;gap:7px;min-width:0}
+.sk-row{display:flex;align-items:center;gap:12px;min-width:0}
+.sk-fill{flex:1}
+.sk-gap{gap:16px}
+.sk-center{align-items:center}
+.sk-side{position:fixed;top:0;left:0;bottom:0;width:var(--side-w,252px);box-sizing:border-box;background:var(--surface);border-right:1px solid var(--line);
+  padding:calc(20px + env(safe-area-inset-top,0px)) 14px 20px max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:28px}
+.sk-brand{display:flex;align-items:center;gap:10px}
+.sk-nav{display:flex;align-items:center;gap:10px;padding:4px 6px}
+.sk-main{padding-left:var(--side-w,252px)}
+.sk-tape{display:flex;gap:8px;overflow:hidden;min-width:0}
+.sk-idx{flex:0 0 136px;padding:12px;gap:8px;box-shadow:none;border-radius:10px}
+/* centred like the real page (.topbar-in / .wrap: at most 1240px wide, in the middle) */
+.sk-top{height:var(--hdr-h,56px);background:var(--surface);border-bottom:1px solid var(--line)}
+.sk-top-in{max-width:1240px;height:100%;margin:0 auto;box-sizing:border-box;display:flex;align-items:center;gap:22px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sk-body{max-width:1240px;margin:0 auto;box-sizing:border-box;padding:20px max(16px,env(safe-area-inset-right,0px)) 88px max(16px,env(safe-area-inset-left,0px));
+  display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.sk-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.sk-summary{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr)}
+.sk-hero{display:flex;flex-direction:column;gap:12px;padding:22px;border-right:1px solid var(--line)}
+.sk-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:22px}
+.sk-table{padding:8px 0}
+.sk-thead{padding:10px 18px 12px;border-bottom:1px solid var(--line)}
+.sk-tr{padding:12px 18px}
+.sk-tr + .sk-tr{border-top:1px solid var(--line)}
+.sk-dock{display:none}
+.sk-mhead{display:none}
+/* laptops and wider: the real page keeps an 80px strip on the right for the floating buttons */
+@media (min-width:1100px){.sk-main{padding-right:80px}}
+@media (max-width:899px){
+  .sk-side{display:none}
+  .sk-main{padding-left:0}
+  .sk-top{display:none}
+  .sk-mhead{display:flex;flex-direction:column;gap:14px;background:var(--surface);border-bottom:1px solid var(--line);
+    padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px}
+  .sk-pills{display:flex;gap:8px;overflow:hidden}
+  .sk-pill{flex:none;display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px}
+  .sk-pill-on{background:var(--accent-soft);border:2px solid var(--accent)}
+  .sk-body{padding-bottom:96px}
+  .sk-summary{grid-template-columns:1fr}
+  .sk-hero{border-right:0;border-bottom:1px solid var(--line)}
+  .sk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sk-dock{display:flex;justify-content:space-around;position:fixed;left:0;right:0;bottom:0;padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px));
+    background:var(--surface);border-top:1px solid var(--line)}
+}
+@media (max-width:560px){.sk-hide-s{display:none}}
+/* skeleton colours: light tints of the tracker's own colours (they follow light / dark mode by themselves) */
+.sk-t-accent{--sk-c:var(--accent)} .sk-t-gain{--sk-c:var(--gain)} .sk-t-loss{--sk-c:var(--loss)}
+.sk-t-stocks{--sk-c:var(--a-stocks)} .sk-t-mf{--sk-c:var(--a-mf)} .sk-t-pe{--sk-c:var(--a-pe)}
+.sk-t-aif{--sk-c:var(--a-aif)} .sk-t-ret{--sk-c:var(--a-ret)} .sk-t-fd{--sk-c:var(--a-fd)}
+.sk-b[class*="sk-t-"]{background:color-mix(in srgb,var(--sk-c) 20%,var(--surface))}
+.sk-b.sk-solid{background:color-mix(in srgb,var(--sk-c) 75%,var(--surface))}
+:root[data-theme="dark"] .sk-b[class*="sk-t-"]:not(.sk-solid){background:color-mix(in srgb,var(--sk-c) 26%,var(--surface))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sk-b[class*="sk-t-"]:not(.sk-solid){background:color-mix(in srgb,var(--sk-c) 26%,var(--surface))}}
+/* the thin moving line at the very top, in the logo's colours */
+.sk-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:2;overflow:hidden;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.sk-progress::after{content:"";position:absolute;top:0;bottom:0;width:40%;border-radius:3px;background:linear-gradient(90deg,#16d39a,#1fa2ff,var(--accent));animation:sk-run 1.3s ease-in-out infinite}
+@keyframes sk-run{from{left:-40%}to{left:100%}}
+.sk-logo{width:36px;height:36px;flex:none;border-radius:10px;background:linear-gradient(135deg,#16d39a,#1fa2ff);box-shadow:0 4px 12px color-mix(in srgb,#1fa2ff 30%,transparent)}
+.sk-nav-on{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:10px;padding:10px 10px 10px 9px}
+.sk-nav-add{border:1px dashed color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:10px;padding:10px}
+.sk-live{width:8px;height:8px;flex:none;border-radius:50%;background:var(--gain);animation:livepulse 1.6s infinite;margin-right:-14px}
+.sk-summary{border-left:4px solid var(--accent)}
+.sk-split{display:flex;gap:2px;height:16px;border-radius:5px;overflow:hidden;margin-top:6px;width:min(300px,100%)}
+.sk-split span{background:color-mix(in srgb,var(--sk-c) 45%,var(--surface))}
+.sk-split-thin{height:5px;width:90%;margin-top:2px}
+.sk-chips{display:flex;gap:8px;overflow:hidden;min-width:0}
+.sk-chip{flex:0 0 136px;display:flex;align-items:center;gap:10px;padding:12px;box-shadow:none;border-radius:10px}
+.sk-chip-on{border:2px solid var(--accent);padding:11px}
+@media (prefers-reduced-motion:reduce){.sk-progress::after,.sk-live{animation:none}.sk-progress::after{left:0;width:100%;opacity:.5}}
+
+/* Server and Account open from the tracker's profile menu (top right): the bar has no buttons of its own,
+   and its panels drop down under the top bar on the right */
+.sh-bar{left:auto;right:calc(12px + env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + var(--hdr-h,56px) + 8px);bottom:auto}
+@media (max-width:899px){.sh-bar{bottom:auto}}
+@media (max-width:640px){.sh-bar{top:calc(env(safe-area-inset-top,0px) + 12px)}}
+.sh-bar .sh-data-btn{display:none}
+.sh-bar .sh-panel{top:0;bottom:auto;left:auto;right:0;max-height:calc(100dvh - 90px)}
+.pf-k{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#pf-email{word-break:break-all}

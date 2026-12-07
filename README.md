@@ -125,4 +125,5 @@ To refresh the tracker code from a newer Claude page later, save the page as HTM
 
 1. Node.js install karein. Folder mein `npm install` aur fir `npm run dev` chalayein. App http://localhost:5173 par khulega. Data isi computer ke browser mein rahega.
 2. Data laane ke liye Claude wale tracker mein **Tools → Full backup → Download full backup** karein. Fir React app mein neeche left **Local → Import backup…** se wo file chunein.
-3. Server mode: `.env` mein PostgreSQL ka password daalein (`DATABASE_URL`), fir `npm start`. App http://localhost:8787 par khulega. Har user apna account banata hai aur sirf apna portfolio dekhta hai; share kiya hua portfolio sirf dekh sakta hai.
+3. Server mode: `.env` mein PostgreSQL ka password daalein (`DATABASE_URL`), fir `npm start`. App http://localhost:8787 par khulega. Har user apna account banata hai aur sirf apna portfolio dekhta hai; share kiya hua portfolio sirf dekh sakta hai.#   a t c - p o r t f o l i o - t r a c k e r  
+ 

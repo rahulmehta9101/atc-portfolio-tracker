@@ -2667,6 +2667,7 @@ async function slbRefresh(manual){
 }
 function renderSlbm(){
   const el = document.getElementById('misc'); if(!el) return;
+  const keepAuto = document.getElementById('slb-auto');   // the email settings box keeps what is being typed when the list is drawn again
   const sv = SLB.saved, today = todayIso();
   const nowN = new Date().getFullYear()*12 + new Date().getMonth(), slbN = m => /^[A-Z][a-z]{2}-\d{4}$/.test(m||'') ? Number(m.slice(4))*12 + SLB_MON.indexOf(m.slice(0,3)) : 1e9;
   const held = slbHeld(), series = ((sv && sv.series) || []).filter(x=>slbN(x.month) > nowN), si = Math.min(SLB.ser, Math.max(0, series.length - 1)), cur = series[si];
@@ -2697,6 +2698,7 @@ function renderSlbm(){
   } else if(!SLB.busy && !SLB.err){ body = `<p class="msg">${sv && (sv.series||[]).length ? 'A new month has started: getting the next two months from NSE…' : 'Loading…'}</p>`; }
   el.innerHTML = `
     <div><h2>SLBM list</h2><p class="lead">NSE securities lending and borrowing, Series B, for the next two months, showing only shares you hold. The best bid is what a borrower offers to pay you per share for the whole period. The list updates itself the first time the page is opened each day.</p></div>
+    <div id="slb-auto"></div>
     <div class="panel">
       <div class="slb-bar">
         ${series.length ? `<div class="seg" role="group" aria-label="Month">${series.map((x, i)=>`<button type="button" data-slb-ser="${i}" aria-pressed="${i===si}">${esc(x.month)} <small>(${esc(x.key)})</small></button>`).join('')}</div>` : ''}
@@ -2707,7 +2709,155 @@ function renderSlbm(){
       ${body}
       <p class="msg">Source: <a href="${SLB_HOST}/market-data/securities-lending-and-borrowing" target="_blank" rel="noopener">NSE · Securities Lending &amp; Borrowing</a>. Click a share to see how many each account holds. The list comes from NSE through this site’s server.</p>
     </div>`;
+  const fresh = document.getElementById('slb-auto');
+  if(keepAuto && keepAuto.firstChild && fresh){ fresh.replaceWith(keepAuto); slbAutoRender(); } else slbAutoRender();
 }
+/* ---- SLBM list by email: the server gets the day's list and emails it at a set time (IST) ----
+   The server opens this page in a hidden browser and calls slbMailMake(), which gets today's list from NSE
+   (through the server) and returns the email: both months, only the shares held, borrower bids first. */
+function slbMailHtml(sv){
+  /* one table: a row per share held, and each month's bid, offer and yield side by side */
+  const C = DRC, today = todayIso(), held = slbHeld();
+  const n2 = v => v ? (+v).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}) : '—', q = v => v ? qf.format(Math.round(v)) : '—';
+  const B = `border:1px solid ${C.line};`, R = 'text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;';
+  const MC = [['#2338A8','#ECEFFC'], ['#6B3FA0','#F1ECF8']];   // a colour for each month
+  const td = (v, x='') => `<td style="padding:6px 8px;${B}font-size:12.5px;color:${C.ink};text-align:left;vertical-align:top;${x}">${v}</td>`;
+  const th = (v, x='') => `<th style="padding:6px 8px;${B}font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:${C.muted};font-weight:600;background:${C.soft};text-align:right;vertical-align:bottom;${x}">${v}</th>`;
+  const small = v => `<div style="font-size:11px;color:${C.muted};font-weight:400">${v}</div>`;
+  const nowN = new Date().getFullYear()*12 + new Date().getMonth(), slbN = m => /^[A-Z][a-z]{2}-\d{4}$/.test(m||'') ? Number(m.slice(4))*12 + SLB_MON.indexOf(m.slice(0,3)) : 1e9;
+  const series = (sv.series || []).filter(x=>slbN(x.month) > nowN).slice(0, 2);
+  const maps = series.map(s=>new Map(s.rows.filter(r=>held.has(r.s)).map(r=>[r.s, r])));
+  const bidCount = maps.map(m=>[...m.values()].filter(r=>r.bp > 0).length), bidsAll = bidCount.reduce((a,b)=>a+b, 0);
+  const syms = [...held.keys()].filter(s=>maps.some(m=>m.has(s)));
+  const row1 = s => maps.map(m=>m.get(s)).find(Boolean) || {};
+  const best = s => Math.max(0, ...maps.map(m=>{ const r = m.get(s); return r && r.bp > 0 ? 1 + (r.y||0) : 0; }));
+  syms.sort((a,b)=>best(b) - best(a) || held.get(a).name.localeCompare(held.get(b).name));
+  const none = [...held.values()].filter(h=>!syms.includes(h.sym)).sort((a,b)=>a.name.localeCompare(b.name));
+  const cells = (r, i) => { const [c, bg] = MC[i], first = `border-left:2px solid ${c};`;
+    if(!r) return td('<span style="color:#9AA1B2">not in this series</span>', `${first}text-align:center;color:${C.muted}`) .replace('<td ', '<td colspan="3" ');
+    return td(r.bp > 0 ? `<b style="color:${C.up}">₹${n2(r.bp)}</b>${small('× ' + q(r.bq))}` : '—', R + first + (r.bp > 0 ? `background:${C.upBg};` : ''))
+      + td(r.op > 0 ? `₹${n2(r.op)}${small('× ' + q(r.oq))}` : '—', R)
+      + td(r.y > 0 ? (+r.y).toFixed(2) + '%' : '—', R + (r.bp > 0 ? 'font-weight:700;' : '')); };
+  const body = syms.map(s=>{ const h = held.get(s), r0 = row1(s);
+    return `<tr>${td(`<b>${esc(h.name)}</b>${small(esc(s))}`)}${td(`${q(h.qty)}${h.by.length > 1 ? small(h.by.map(([n,v])=>`${esc(n)} ${q(v)}`).join('<br>')) : small(esc(h.by[0][0]))}`, R + 'white-space:normal')}${maps.map((m, i)=>cells(m.get(s), i)).join('')}${td(r0.u > 0 ? '₹' + n2(r0.u) : '—', R + `border-left:2px solid ${C.line};`)}</tr>`; }).join('');
+  const head = `<tr>${th('Share', 'text-align:left')}${th('Your qty')}${series.map((x, i)=>{ const [c, bg] = MC[i];
+      return `<th colspan="3" style="padding:7px 8px;${B}border-left:2px solid ${c};background:${bg};color:${c};font-size:13px;font-weight:700;text-align:center">${esc(x.month)} <span style="font-weight:400">(${esc(x.key)})</span><div style="font-size:11px;font-weight:400;color:${C.muted}">${bidCount[i]} with a bid${x.ts ? ' · ' + esc(x.ts) : ''}</div></th>`; }).join('')}${th('Share price', `border-left:2px solid ${C.line}`)}</tr>
+    <tr>${th('')}${th('')}${series.map((x, i)=>th('Best bid<br>₹ × qty', `border-left:2px solid ${MC[i][0]}`) + th('Best offer<br>₹ × qty') + th('Yield<br>% a year')).join('')}${th('Spot', `border-left:2px solid ${C.line}`)}</tr>`;
+  const html = `<div style="max-width:900px;margin:0 auto;background:#FFFFFF;color:${C.ink};font-family:Arial,Helvetica,sans-serif;line-height:1.4">
+  <table data-nosort cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse"><tr><td style="background:${C.accent};padding:18px 20px;border-radius:10px 10px 0 0">
+    <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#C9D1FF;font-weight:700">ATC Portfolio · SLBM list</div>
+    <div style="font-size:22px;font-weight:700;color:#FFFFFF;margin-top:4px">${new Date(today+'T12:00:00').toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'})}</div>
+    <div style="font-size:13px;color:#DDE2FF;margin-top:4px">NSE securities lending and borrowing, Series B · ${syms.length} of your ${held.size} shares · ${series.map((x, i)=>`${esc(x.month)}: ${bidCount[i]} with a bid`).join(' · ')}</div>
+  </td></tr></table>
+  <div style="padding:16px 20px 22px;border:1px solid ${C.line};border-top:0;border-radius:0 0 10px 10px">
+    <p style="margin:0 0 14px;font-size:13.5px">The best bid is what a borrower offers to pay you per share for the whole period; bids are shaded green. Shares with a bid come first.</p>
+    ${syms.length ? `<table data-nosort cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif">${head}${body}</table>`
+      : `<p style="margin:0;font-size:13px;color:${C.muted}">None of your shares are in the SLB list for these months.</p>`}
+    ${none.length ? `<p style="margin:10px 0 0;font-size:12px;color:${C.muted}">Not in SLB these months: ${none.map(h=>esc(h.name)).join(', ')}</p>` : ''}
+    <p style="margin:18px 0 0;font-size:12px;color:${C.muted}">Source: NSE · Securities Lending &amp; Borrowing (${SLB_HOST}/market-data/securities-lending-and-borrowing). Sent by ATC Portfolio Tracker; change or stop it on the SLBM list page.</p>
+  </div></div>`;
+  return {html, bids:bidsAll};
+}
+async function slbMailMake(){
+  if(!slbHeld().size) throw new Error('No shares are held in the portfolios, so there is no SLBM list to send.');
+  await slbRefresh(true);
+  const sv = SLB.saved;
+  if(!sv || !(sv.series||[]).length || (SLB.err && sv.day !== todayIso())) throw new Error(SLB.err || 'NSE sent no SLB list.');
+  const m = slbMailHtml(sv);
+  return {subject:`ATC Portfolio · SLBM list · ${fmtDate(todayIso())} · ${m.bids} borrower bid${m.bids===1?'':'s'} on your shares`, html:m.html};
+}
+let SLA = {info:null, cfg:null, msg:'', err:false, busy:false, loading:false, loadErr:'', ccDraft:''};
+const slaCc = () => Array.isArray(SLA.cfg && SLA.cfg.cc) ? SLA.cfg.cc : [];
+/* CC: addresses are added with "Add" (or Enter) and removed with ×; each change is saved straight away */
+function slaCcAdd(){
+  const a = document.activeElement; if(a && a.id==='sla-cc'){ SLA.refocus = true; a.blur(); }   // the box is drawn again (it is not while typing in it)
+  const list = String(SLA.ccDraft || '').split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+  if(!list.length){ SLA.msg = 'Type an email address to add.'; SLA.err = true; slbAutoRender(); return; }
+  const bad = list.filter(x=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
+  if(bad.length){ SLA.msg = `Not a valid email address: ${bad.join(', ')}`; SLA.err = true; slbAutoRender(); return; }
+  const before = slaCc();
+  SLA.cfg.cc = [...new Set([...before, ...list])]; SLA.ccDraft = '';
+  slbAutoSave(SLA.cfg.cc.length > before.length ? `Added to CC: ${list.join(', ')}.` : 'Already in CC.', before);
+}
+function slaCcDel(addr){
+  const before = slaCc(); SLA.cfg.cc = before.filter(x=>x !== addr);
+  slbAutoSave(`Removed ${addr} from CC.`, before);
+}
+async function slbAutoRender(){
+  const boxNow = () => document.getElementById('slb-auto');
+  if(!boxNow()) return;
+  let cap = null; try{ cap = await window.claude.use('slbMail'); }catch(e){ cap = null; }
+  if(!boxNow()) return;
+  if(!cap || canSave!==true){ boxNow().innerHTML = ''; return; }
+  if(SLA.loadErr){ boxNow().innerHTML = `<div class="panel dr-auto"><p class="msg err">The email settings could not be loaded: ${esc(SLA.loadErr)}</p></div>`; return; }
+  if(!SLA.info){
+    boxNow().innerHTML = '<div class="panel dr-auto"><p class="msg">Loading the email settings…</p></div>';
+    if(SLA.loading) return;
+    SLA.loading = true;
+    try{ SLA.info = await cap.get(); SLA.cfg = {...SLA.info.settings}; SLA.loadErr = ''; }
+    catch(e){ SLA.loadErr = (e && e.message) || 'error'; }
+    SLA.loading = false;
+    return slbAutoRender();
+  }
+  const box = boxNow(); if(!box) return;
+  if(box.contains(document.activeElement) && document.activeElement.id && document.activeElement.id.startsWith('sla-')) return;   // keep what is being typed
+  const I = SLA.info, c = SLA.cfg, off = !I.mail || !I.browser;
+  const last = I.settings.lastSentAt ? `Last sent ${fmtStamp(I.settings.lastSentAt)}.` : '';
+  box.innerHTML = `<div class="panel dr-auto">
+    <div class="dr-auto-head"><div><b>Email this list every morning</b>
+      <p class="msg">The server gets the day’s list from NSE and emails it to <b>${esc(I.email)}</b>${(I.settings.cc||[]).length ? `, with a copy (CC) to <b>${esc(I.settings.cc.join(', '))}</b>,` : ''} at the time you set (India time), even when no browser is open. NSE’s SLB market opens at 9:00 am, so a time after 9:15 gets the day’s bids.</p></div>
+      <label class="dr-switch"><input type="checkbox" id="sla-on" ${c.enabled?'checked':''} ${off?'disabled':''}> <span>${c.enabled ? 'On' : 'Off'}</span></label></div>
+    <div class="dr-auto-row">
+      <label class="fld"><span>Time</span><input type="time" id="sla-time" value="${esc(c.time)}" ${off?'disabled':''}></label>
+      <label class="fld"><span>Days</span><select id="sla-days" ${off?'disabled':''}><option value="weekdays" ${c.days==='weekdays'?'selected':''}>Monday to Friday</option><option value="daily" ${c.days==='daily'?'selected':''}>Every day</option></select></label>
+    </div>
+    <div class="fld dr-cc"><label for="sla-cc">CC <em>(optional, they get a copy)</em></label>
+      ${slaCc().length ? `<ul class="cc-chips" aria-label="CC addresses">${slaCc().map(e=>`<li class="cc-chip"><span>${esc(e)}</span><button type="button" data-sla-ccdel="${esc(e)}" aria-label="Remove ${esc(e)} from CC" title="Remove from CC" ${off||SLA.busy?'disabled':''}>×</button></li>`).join('')}</ul>` : ''}
+      <div class="cc-add"><input type="text" id="sla-cc" inputmode="email" autocomplete="off" spellcheck="false" placeholder="name@example.com" value="${esc(SLA.ccDraft || '')}" ${off?'disabled':''}>
+        <button type="button" class="btn sm" data-sla-ccadd ${off||SLA.busy?'disabled':''}>Add</button></div></div>
+    <div class="btnrow"><button type="button" class="btn primary sm" data-sla-save ${off||SLA.busy?'disabled':''}>Save</button><button type="button" class="btn sm" data-sla-send ${off||SLA.busy?'disabled':''}>Send now</button></div>
+    <p class="msg ${SLA.err ? 'err' : SLA.msg ? 'ok' : ''}" role="status">${esc(SLA.msg || (!I.mail ? 'Email is not set up on this server, so the list can’t be sent. The admin adds the SMTP settings in .env.'
+      : !I.browser ? 'The server needs Chrome or Edge installed to make the email (or ATC_BROWSER_PATH in .env).'
+      : I.settings.lastError ? `The last email could not be sent: ${I.settings.lastError}`
+      : c.enabled ? `Sent ${c.days==='weekdays' ? 'Monday to Friday' : 'every day'} at ${c.time}. ${last}` : `Turn it on and choose a time, then Save. ${last}`))}</p>
+  </div>`;
+  if(SLA.refocus && !SLA.busy){ SLA.refocus = false; const i = document.getElementById('sla-cc'); if(i) i.focus(); }
+}
+async function slbAutoSave(done, ccBefore){
+  const cap = await window.claude.use('slbMail'); if(!cap) return;
+  if(!done && String(SLA.ccDraft || '').trim()) return slaCcAdd();   // Save with an address typed but not added: add it too
+  SLA.busy = true; SLA.msg = 'Saving…'; SLA.err = false; slbAutoRender();
+  try{ SLA.info = await cap.save(SLA.cfg); SLA.cfg = {...SLA.info.settings};
+    const ccText = (SLA.cfg.cc||[]).length ? ` (CC: ${SLA.cfg.cc.join(', ')})` : '';
+    SLA.msg = done ? done : SLA.cfg.enabled ? `Saved. The SLBM list will be emailed to ${SLA.info.email}${ccText} ${SLA.cfg.days==='weekdays' ? 'Monday to Friday' : 'every day'} at ${SLA.cfg.time}.` : `Saved. Automatic emails are off.${ccText}`; SLA.err = false; }
+  catch(e){ SLA.msg = (e && e.message) || 'Could not save.'; SLA.err = true; if(ccBefore) SLA.cfg.cc = ccBefore; }
+  SLA.busy = false; slbAutoRender();
+}
+async function slbAutoSend(){
+  const cap = await window.claude.use('slbMail'); if(!cap) return;
+  SLA.busy = true; SLA.msg = 'Getting the list from NSE and sending it… (this takes about half a minute)'; SLA.err = false; slbAutoRender();
+  try{ const r = await cap.sendNow('all', SLA.cfg.cc); SLA.msg = `Sent to ${r.to}${(r.cc||[]).length ? `, CC ${r.cc.join(', ')}` : ''}. Check the inbox (and the spam folder).`; SLA.err = false; }
+  catch(e){ SLA.msg = (e && e.message) || 'The list could not be sent.'; SLA.err = true; }
+  SLA.busy = false; slbAutoRender();
+}
+document.addEventListener('click', e=>{
+  if(!e.target.closest) return;
+  if(e.target.closest('[data-sla-save]')){ slbAutoSave(); return; }
+  if(e.target.closest('[data-sla-ccadd]')){ SLA.refocus = true; slaCcAdd(); return; }   // back to the box, ready for the next address
+  const del = e.target.closest('[data-sla-ccdel]'); if(del){ slaCcDel(del.dataset.slaCcdel); return; }
+  if(e.target.closest('[data-sla-send]')){ slbAutoSend(); return; }
+});
+document.addEventListener('change', e=>{
+  const t = e.target; if(!t || !t.id || !t.id.startsWith('sla-') || !SLA.cfg) return;
+  if(t.id==='sla-on'){ SLA.cfg.enabled = t.checked; SLA.msg = 'Click Save to keep this.'; SLA.err = false; slbAutoRender(); return; }
+  if(t.id==='sla-time') SLA.cfg.time = t.value;
+  if(t.id==='sla-days') SLA.cfg.days = t.value;
+  if(t.id==='sla-cc'){ SLA.ccDraft = t.value; return; }
+  SLA.msg = 'Click Save to keep this.'; SLA.err = false;
+  const m = document.querySelector('#slb-auto .msg[role=status]'); if(m){ m.textContent = SLA.msg; m.className = 'msg'; }
+});
+document.addEventListener('input', e=>{ if(e.target && e.target.id==='sla-cc') SLA.ccDraft = e.target.value; });
+document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target && e.target.id==='sla-cc'){ e.preventDefault(); SLA.ccDraft = e.target.value; slaCcAdd(); } });
 document.addEventListener('keydown', e=>{ if((e.key==='Enter' || e.key===' ') && e.target.closest && e.target.closest('[data-slb-row]')){ e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', e=>{
   if(!e.target.closest) return;

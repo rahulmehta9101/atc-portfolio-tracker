@@ -132,7 +132,9 @@ export async function createApi() {
     get offline() { return failing; },
     caps: { db: store.db, user, assets, downloads, permissions,
       // Day report emails for the logged-in account (More → Day report)
-      dayReport: { get: () => json('/report/schedule'), save: cfg => post('/report/schedule', cfg), sendNow: (pf, cc) => post('/report/send', { pf, cc }) } },
+      dayReport: { get: () => json('/report/schedule'), save: cfg => post('/report/schedule', cfg), sendNow: (pf, cc) => post('/report/send', { pf, cc }) },
+      // SLBM list emails (More → SLBM list)
+      slbMail: { get: () => json('/slbm/schedule'), save: cfg => post('/slbm/schedule', cfg), sendNow: (pf, cc) => post('/slbm/send', { cc }) } },
     async exportAll() {
       const blobs = {};
       try { for (const id of (await json('/files')).files || []) { const b = await getBlob(id); if (b) blobs[id] = b; } } catch (e) {}

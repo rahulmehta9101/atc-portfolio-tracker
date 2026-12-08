@@ -30,7 +30,7 @@ import { ensureSecretKey } from './secret.mjs';
 import { createMailer } from './mail.mjs';
 import { createGoogle } from './google.mjs';
 import { DEMO_OWNER, DEMO_VERSION, demoDocs } from './demo-data.mjs';
-import { createDayReports, cleanSettings, cleanCc, DEFAULTS as REPORT_DEFAULTS } from './dayreport.mjs';
+import { createDayReports, cleanSettings, cleanCc, DEFAULTS as REPORT_DEFAULTS, SLB_DEFAULTS } from './dayreport.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 loadEnv(ROOT);
@@ -87,6 +87,7 @@ async function sendCode(u, purpose) {
 const reportHost = HOST === '0.0.0.0' || HOST === '::' ? '127.0.0.1' : HOST;
 const reports = createDayReports({ store, mailer, baseUrl: `http://${reportHost}:${PORT}` });
 const sendNowAt = new Map();   // user id → last "Send now", at most one a minute
+const slbSendAt = new Map();   // the same for the SLBM list email
 
 /* ---- live prices ---- */
 const market = createMarket({ dataDir: DATA });
@@ -506,6 +507,24 @@ async function api(req, res, url) {
     sendNowAt.set(user.id, Date.now());
     try { return send(res, 200, await reports.send(user, pf, cc)); }
     catch (e) { console.error('[day report]', e.message); return send(res, 502, { error: 'The report could not be sent: ' + e.message }); }
+  }
+
+  /* ---- SLBM list by email (More → SLBM list): the user's shares in NSE's SLB list, every morning ---- */
+  if (p === '/slbm/schedule' && req.method === 'GET') {
+    return send(res, 200, { settings: { ...SLB_DEFAULTS, ...(store.getSetting(user.id, 'slbMail') || {}) }, email: user.email, ...reports.status() });
+  }
+  if (p === '/slbm/schedule' && req.method === 'POST') {
+    const s = cleanSettings(await readJson(req, SMALL_MAX), store.getSetting(user.id, 'slbMail') || SLB_DEFAULTS, user.email, SLB_DEFAULTS);
+    await store.setSetting(user.id, 'slbMail', s);
+    return send(res, 200, { settings: s, email: user.email, ...reports.status() });
+  }
+  if (p === '/slbm/send' && req.method === 'POST') {
+    if (Date.now() - (slbSendAt.get(user.id) || 0) < 60e3) return send(res, 429, { error: 'The list was just sent. Wait a minute before sending it again.' });
+    const b = await readJson(req, SMALL_MAX);
+    const cc = b.cc !== undefined ? cleanCc(b.cc, user.email) : ((store.getSetting(user.id, 'slbMail') || {}).cc || []);
+    slbSendAt.set(user.id, Date.now());
+    try { return send(res, 200, await reports.send(user, 'all', cc, 'slbMail')); }
+    catch (e) { console.error('[slbm mail]', e.message); return send(res, 502, { error: 'The SLBM list could not be sent: ' + e.message }); }
   }
 
   /* ---- sharing my portfolio ---- */

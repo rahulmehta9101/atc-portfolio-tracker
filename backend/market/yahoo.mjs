@@ -1,5 +1,5 @@
 /* Free price source: Yahoo Finance (NSE and BSE shares, indices, currencies). No account or key is needed.
-   NSE prices are close to real time; F&O contracts are not available here (they need Kite Connect).
+   NSE prices are close to real time; F&O contracts are not available here (options come from nse-fo.mjs, futures need Kite Connect).
    Every answer is shaped like Kite's, so the tracker reads both the same way. */
 import { MarketError, epochToIst, istToEpoch, pool, sleep } from './common.mjs';
 

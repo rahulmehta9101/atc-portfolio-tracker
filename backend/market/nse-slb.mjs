@@ -20,7 +20,8 @@ export function slbPath(kind, series) {
   return null;
 }
 
-function get(path, headers) {
+/* one GET to NSE (also used by nse-fo.mjs) */
+export function get(path, headers) {
   return new Promise((resolve, reject) => {
     const req = https.request({ host: HOST, path, method: 'GET', headers: {
       'User-Agent': UA, 'Accept-Language': 'en-IN,en;q=0.9', 'Accept-Encoding': 'gzip, deflate, br', Connection: 'keep-alive', ...headers } }, res => {

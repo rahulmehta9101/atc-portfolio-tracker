@@ -1240,7 +1240,7 @@ function renderFno(dv){
   const q = query.trim().toLowerCase();
   const rows = fd.open.filter(r=>!q || r.name.toLowerCase().includes(q) || r.pf.toLowerCase().includes(q));
   panel.hidden = false; panel.dataset.form = '';
-  panel.innerHTML = fd.noPrice ? `<p class="msg warnc">Some contracts have no live price yet. They come from the live price feed (Tools → Start live prices), which also fetches F&amp;O prices from Kite.</p>` : '';
+  panel.innerHTML = fd.noPrice ? `<p class="msg warnc">Some contracts have no live price yet. They come from the live price feed: option prices from NSE (or Kite, when it is logged in); futures only from Kite.</p>` : '';
   panel.hidden = !fd.noPrice;
   if(!fd.open.length && !fd.closed.length){
     tbl.className = 'tbl-fno';

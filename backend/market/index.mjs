@@ -2,9 +2,11 @@
      {mode: "ltp" | "ohlc" | "quote", instruments: ["NSE:LAURUSLABS", …]}
      {mode: "search", query, filter_on: "name" | "tradingsymbol" | "id", limit}
      {mode: "historical", instrument_token, interval: "5minute" | "60minute" | "day", from_date, to_date}
-   Kite Connect is used while someone is logged in to it; otherwise (or if Kite fails) Yahoo Finance. */
+   Kite Connect is used while someone is logged in to it; otherwise (or if Kite fails) Yahoo Finance for shares and
+   indices, and NSE's option chain for F&O options (nse-fo.mjs; Yahoo has no Indian F&O). */
 import { join } from 'node:path';
 import * as yahoo from './yahoo.mjs';
+import * as nseFo from './nse-fo.mjs';
 import { createKite } from './kite.mjs';
 import { MarketError } from './common.mjs';
 
@@ -30,7 +32,12 @@ export function createMarket({ dataDir }) {
       }
       if (!got) {
         if (!yahooOn) throw noSource();
-        got = await yahoo.quote(mode, need); lastSource = 'yahoo';
+        const fo = need.filter(id => nseFo.parseKiteFo(id)), rest = need.filter(id => !nseFo.parseKiteFo(id));
+        const [y, f] = await Promise.all([
+          rest.length ? yahoo.quote(mode, rest) : { data: {} },
+          fo.length ? nseFo.quote(mode, fo).catch(() => ({ data: {} })) : { data: {} },
+        ]);
+        got = { data: { ...y.data, ...f.data } }; lastSource = 'yahoo';
       }
       for (const id of need) {
         const v = got.data[id] || got.data[id.toUpperCase()] || null;

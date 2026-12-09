@@ -110,7 +110,7 @@ export default function DataBar({ backend, apiReady, account, notice, onNotice }
           {mkt === false && <p className="sh-msg">The price server isn’t running, so prices stay at the last saved value. Start it with <b>npm run dev</b> or <b>npm start</b>.</p>}
           {mkt && <>
             <div><b>{mkt.source === 'kite' ? 'Kite Connect (real time)' : mkt.source === 'yahoo' ? 'Yahoo Finance (free)' : 'No price source'}</b>
-              <div className="sh-sub">{mkt.kite.loggedIn ? `Kite: logged in${mkt.kite.user ? ' as ' + mkt.kite.user : ''} until about 6 AM.` : mkt.kite.configured ? 'Kite is set up but not logged in today.' : 'F&O prices need Kite Connect (KITE_API_KEY in .env).'}</div></div>
+              <div className="sh-sub">{mkt.kite.loggedIn ? `Kite: logged in${mkt.kite.user ? ' as ' + mkt.kite.user : ''} until about 6 AM.` : mkt.kite.configured ? 'Kite is set up but not logged in today.' : 'F&O option prices come from NSE; futures need Kite Connect (KITE_API_KEY in .env).'}</div></div>
             {feed && feed.enabled && isApi && <div className="sh-sub">
               {feed.waitingForTab ? 'A browser tab is running the price feed (Tools page).' :
                 feed.lastAt ? `Server feed: updated ${ago(feed.lastAt)} · ${feed.priced} of ${feed.total} stocks priced · ${feed.marketOpen ? 'every 15 sec' : 'market closed, every 10 min'}` : 'Server feed: starting…'}

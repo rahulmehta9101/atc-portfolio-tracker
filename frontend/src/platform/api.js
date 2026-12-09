@@ -73,6 +73,8 @@ export const auth = {
   unshare: email => call('/shares/' + encodeURIComponent(email), { method: 'DELETE' }),
   users: () => json('/admin/users'),
   resetPassword: id => post('/admin/users/' + id + '/password'),
+  removeUser: id => json('/admin/users/' + id, { method: 'DELETE' }),
+  health: () => json('/health'),   // for the admin: {ok, users, records, db}
 };
 
 export async function createApi() {

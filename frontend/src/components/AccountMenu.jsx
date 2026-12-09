@@ -9,7 +9,6 @@ export default function AccountMenu({ account, notice, onNotice }) {
   const [open, setOpen] = useState(!!notice);
   const [shares, setShares] = useState(null), [email, setEmail] = useState(''), [lastLink, setLastLink] = useState(null);
   const [pwOpen, setPwOpen] = useState(false), [pw1, setPw1] = useState(''), [pw2, setPw2] = useState('');
-  const [users, setUsers] = useState(null), [temp, setTemp] = useState(null);
   const [msg, setMsg] = useState(''), [busy, setBusy] = useState(false);
   const boxRef = useRef(null);
   const user = account.user, list = account.portfolios || [];
@@ -53,8 +52,6 @@ export default function AccountMenu({ account, notice, onNotice }) {
     await auth.changePassword(pw1, pw2); setPw1(''); setPw2(''); setPwOpen(false);
     setMsg('Password changed. Other devices have been logged out.');
   }); };
-  const loadUsers = () => run(async () => setUsers((await auth.users()).users || []));
-  const reset = u => run(async () => { const r = await auth.resetPassword(u.id); setTemp({ email: u.email, password: r.password }); });
   const logout = () => run(async () => { await auth.logout(); try { localStorage.removeItem('atc-portfolio'); } catch (e) {} location.reload(); });
 
   const label = own ? (user.name || user.email) : `Viewing: ${cur.name || cur.email}`;
@@ -108,16 +105,7 @@ export default function AccountMenu({ account, notice, onNotice }) {
             <div className="sh-btns"><button className="sh-btn primary" disabled={busy}>Save</button><button type="button" className="sh-btn" onClick={() => setPwOpen(false)}>Cancel</button></div>
           </form>}
 
-          {user.isAdmin && <>
-            {!users && <button className="sh-btn" disabled={busy} onClick={loadUsers}>Users on this server…</button>}
-            {users && <>
-              <div className="sh-h">Users ({users.length})</div>
-              <ul className="sh-roles">{users.map(u => (
-                <li key={u.id}><span title={u.email}>{u.name} · {u.email}</span>{u.id !== user.id && <button className="sh-link" disabled={busy} onClick={() => reset(u)}>Reset password</button>}</li>))}
-              </ul>
-              {temp && <div className="sh-confirm"><p>New password for <b>{temp.email}</b>: <code>{temp.password}</code><br />Give it to them; they can change it after logging in.</p></div>}
-            </>}
-          </>}
+          {user.isAdmin && <button className="sh-btn" onClick={() => { setOpen(false); window.dispatchEvent(new CustomEvent('atc-pf', { detail: 'admin' })); }}>Admin page (users, server)…</button>}
 
           <button className="sh-btn" disabled={busy} onClick={logout}>Log out</button>
           {msg && <p className="sh-msg" role="status">{msg}</p>}

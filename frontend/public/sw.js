@@ -2,7 +2,7 @@
    when a page of this site can't be opened because there is no internet (or the server can't be reached),
    that copy is shown instead, marked offline so it says "No internet connection".
    Only page loads are handled here: everything else (the app, data, prices) goes to the network as before. */
-const CACHE = 'atc-offline-v1';
+const CACHE = 'atc-offline-v2';
 const FILES = ['/404.html', '/404/404.css', '/404/404.js', '/icon.svg'];
 
 self.addEventListener('install', e => {

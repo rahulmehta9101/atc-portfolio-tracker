@@ -275,6 +275,28 @@ export function createCore(adapter, loaded, sealer = NO_SEAL) {
     await adapter.saveUser(u);
   }
 
+  /* Removes an account for good (admin): the user, their sessions, their portfolio records, the shares they made,
+     and the access others gave them. The admin account itself cannot be removed. Returns the removed user, or null. */
+  async function removeUser(userId) {
+    const u = users.get(userId);
+    if (!u) return null;
+    if (u.isAdmin)
+      throw Object.assign(new Error("The admin account cannot be removed."), {
+        status: 400,
+      });
+    await adapter.deleteUser(userId);
+    users.delete(userId);
+    byEmail.delete(u.email);
+    for (const [h, s] of sessions) if (s.userId === userId) sessions.delete(h);
+    for (const [k, s] of shares)
+      if (s.ownerId === userId || s.userId === userId) shares.delete(k);
+    owners.delete(userId);
+    for (const k of codes.keys()) if (k.endsWith(":" + userId)) codes.delete(k);
+    return u;
+  }
+  /* records per owner, for the admin's list of users */
+  const recordCount = (id) => (owners.has(id) ? owners.get(id).docs.size : 0);
+
   /* ---- sessions (the browser keeps a random token in a cookie; only its hash is stored) ---- */
   async function newSession(userId, days = SESSION_DAYS) {
     const token = randomBytes(32).toString("base64url"),
@@ -460,6 +482,22 @@ export function createCore(adapter, loaded, sealer = NO_SEAL) {
     user: (id) => users.get(id) || null,
     userByEmail: (e) => users.get(byEmail.get(normEmail(e))) || null,
     listUsers: () => [...users.values()].map(pub),
+    /* for the admin page: also how many records, shares and open sessions each account has */
+    adminUsers: () => {
+      const live = new Map(), shared = new Map();
+      const now = Date.now();
+      for (const s of sessions.values())
+        if (s.exp > now) live.set(s.userId, (live.get(s.userId) || 0) + 1);
+      for (const s of shares.values())
+        shared.set(s.ownerId, (shared.get(s.ownerId) || 0) + 1);
+      return [...users.values()].map((u) => ({
+        ...pub(u),
+        records: recordCount(u.id),
+        shares: shared.get(u.id) || 0,
+        sessions: live.get(u.id) || 0,
+      }));
+    },
+    removeUser,
     pub,
     userCount: () => users.size,
     createUser,

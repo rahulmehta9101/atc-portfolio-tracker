@@ -51,6 +51,7 @@ export async function createFileAdapter(file) {
     kind: 'file', label: file, loaded,
     attach(core) { dump = core.dump; },
     saveUser: soon, saveSession: soon, deleteSession: soon, saveShare: soon, deleteShare: soon, moveOwner: soon,
+    async deleteUser() { schedule(250); },
     async saveDoc(ownerId, path) { schedule(path.startsWith('live/') || path.startsWith('chartcache/') ? 20000 : 250); },
     async replaceOwner() { if (timer) clearTimeout(timer.t); timer = null; await writeNow(); },
     async flush() { if (timer) { clearTimeout(timer.t); timer = null; } await writeNow(); },

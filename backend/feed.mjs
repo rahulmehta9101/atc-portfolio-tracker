@@ -183,6 +183,8 @@ export function createFeed({ market, store, dataDir }) {
     start() { if (enabled) { timer = setTimeout(run, 1500); console.log(`[feed] live prices: every ${openSec}s while the market is open, every 10 min otherwise`); } else console.log('[feed] off (ATC_FEED=off)'); },
     stop() { clearTimeout(timer); timer = null; },
     kick, setWatch,
+    /* an account was removed: forget what its tracker was watching */
+    forget(ownerId) { per.delete(ownerId); if (watches.delete(ownerId)) saveWatches(); },
     /* for one user's Data panel */
     status(ownerId) {
       const u = per.get(ownerId) || {}, w = watchOf(ownerId);

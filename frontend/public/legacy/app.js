@@ -560,7 +560,8 @@ function series(pid, ty='all'){
    STATE
    ================================================================ */
 const SIDE_VIEWS = ['all', ...PORTFOLIOS.map(p=>p.id)];
-const TOP_VIEWS = ['import', 'analytics', 'reports', 'audit', 'tools', 'daytrades', 'dayreport', 'performance', 'slbm', 'help'];
+/* top-bar pages: on the website the list comes from the app's route table (frontend/src/routes/routeTable.js) */
+const TOP_VIEWS = (window.ATCRouter && ATCRouter.trackerPages()) || ['import', 'analytics', 'reports', 'audit', 'tools', 'daytrades', 'dayreport', 'performance', 'slbm', 'help'];
 const VIEWS = [...SIDE_VIEWS, ...TOP_VIEWS];
 let view = 'all', sortKey = 'invested', sortDir = -1, query = '', openKey = null, lastFocus = null;
 let assetType = 'all', cmpKey = 'cur', cmpDir = -1, anPf = 'all', anRange = 66, anType = 'all';
@@ -1516,18 +1517,21 @@ function renderDrawer(type, key){
         </div>`).join('')}
     </div>`;
 }
-function openDrawer(type, key){
-  openKey = type+'|'+key; lastFocus = document.activeElement;
+let drawerByRoute = false;
+function openDrawer(type, key, byRoute){
+  if(openKey && drawerByRoute && byRoute){ openKey = type+'|'+key; renderDrawer(type, key); return; }   // another holding's address
+  openKey = type+'|'+key; lastFocus = document.activeElement; drawerByRoute = !!byRoute;
   renderDrawer(type, key);
   const d = document.getElementById('drawer'), o = document.getElementById('overlay');
   d.hidden = false; o.hidden = false;
-  window.ATCNav && ATCNav.open(closeDrawer);   // Back closes the drawer
+  if(!drawerByRoute) window.ATCNav && ATCNav.open(closeDrawer);   // Back closes the drawer
   requestAnimationFrame(()=>{ d.classList.add('show'); o.classList.add('show'); document.getElementById('d-close').focus(); });
 }
-function closeDrawer(){
+function closeDrawer(fromRoute){
   if(!openKey) return;
   openKey = null;
-  window.ATCNav && ATCNav.close(closeDrawer);
+  if(drawerByRoute){ drawerByRoute = false; if(fromRoute!==true && window.ATCRouter) ATCRouter.stockClosed(); }   // back to the page's own address
+  else window.ATCNav && ATCNav.close(closeDrawer);
   const d = document.getElementById('drawer'), o = document.getElementById('overlay');
   d.classList.remove('show'); o.classList.remove('show');
   setTimeout(()=>{ if(!openKey){ d.hidden = true; o.hidden = true; } }, 230);
@@ -3260,7 +3264,7 @@ function pfSync(){
   /* on this site: who is logged in, and the Server (data, live prices, backup) and Account panels of the page around the tracker */
   const sh = window.ATC_SHELL || null, a = sh && sh.account, $ = id => document.getElementById(id);
   const show = (id, on) => { const x = $(id); if(x) x.hidden = !on; };
-  show('pf-server', !!(sh && sh.data)); show('pf-account', !!a); show('pf-logout', !!a); show('pf-sep-out', !!a);
+  show('pf-server', !!(sh && sh.data)); show('pf-admin', !!(a && a.isAdmin)); show('pf-account', !!a); show('pf-logout', !!a); show('pf-sep-out', !!a);
   show('pf-sep-acc', !!(sh && (sh.data || a))); show('pf-k', !!a); show('pf-email', !!(a && a.email));
   if(sh && $('pf-server-l')) $('pf-server-l').textContent = sh.mode==='api' ? 'Server' : 'Data (this browser)';
   if(a){
@@ -3293,7 +3297,7 @@ document.addEventListener('click', e=>{
     else if(k==='versions') document.getElementById('vh-btn')?.click();
     else if(k==='ai' || k==='ca') document.getElementById(k==='ai' ? 'ai-btn' : 'caup-btn')?.click();
     else if(k==='tools' || k==='help') setView(k);
-    else if(k==='server' || k==='account' || k==='logout') window.dispatchEvent(new CustomEvent('atc-pf', {detail:k}));
+    else if(k==='server' || k==='account' || k==='admin' || k==='logout') window.dispatchEvent(new CustomEvent('atc-pf', {detail:k}));
     return;
   }
   const m = document.getElementById('pf-menu'); if(m && !m.hidden && !PF_INNER && !e.target.closest('#pf-menu')) pfMenu(false);
@@ -3498,7 +3502,7 @@ async function initDb(){
   const c = window.claude;
   if(!c || typeof c.use!=='function'){ dbState = 'off'; onDbChange(); signalReady(); return; }
   try{ DB = await c.use('db'); }catch(e){ DB = null; }
-  if(!DB){ dbState = 'off'; onDbChange(); signalReady(); return; }
+  if(!DB){ dbState = 'off'; onDbChange(); if(window.ATCRouter) ATCRouter.syncTracker(); signalReady(); return; }
   try{ const u = await c.use('user'); if(u){ canSave = await u.canEdit(); try{ DATAW = await u.can('data.write'); }catch(e){ DATAW = null; } } }catch(e){}
   try{ if(view==='import') renderCA(); }catch(e){}
   try{ subscribeSupport(); }catch(e){}
@@ -3514,11 +3518,12 @@ async function initDb(){
     const keepView = view, wanted = location.hash.slice(1);
     mergePortfolios();
     if(!snap.metadata.fromCache) adoptOldPortfolios();
-    if(!VIEWS.includes(keepView)) setView('all', false, true);
+    if(window.ATCRouter){ if(!ATCRouter.syncTracker()) renderAll(); }
+    else if(!VIEWS.includes(keepView)) setView('all', false, true);
     else if(wanted && wanted!==keepView && VIEWS.includes(wanted)) setView(wanted, true);
     else { renderAll(); }
     signalReady();
-  }, err=>{ clearTimeout(timer); dbState = 'error'; dbNote = 'Saved portfolios could not be loaded right now.'; onDbChange(); signalReady(); });
+  }, err=>{ clearTimeout(timer); dbState = 'error'; dbNote = 'Saved portfolios could not be loaded right now.'; onDbChange(); if(window.ATCRouter) ATCRouter.syncTracker(); signalReady(); });
 }
 function onDbChange(){ if(view==='import') renderMisc(); }
 async function savePortfolio(id, body){
@@ -4045,13 +4050,16 @@ async function removeTrade(k, id){
   try{ await writeKey(pid, key, next); }catch(e){}
   resetCaches(); renderAll();
 }
+let tradesIn = false;   // the first list of trades has arrived (holdings built from trades are complete)
 function subscribeTrades(){
   if(!DB) return;
   const refresh = () => {
+    tradesIn = true;
     rebuildTrades();
     const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('.tform');
     resetCaches();
     if(!typing) renderAll();
+    if(window.ATCRouter) ATCRouter.syncTracker();   // a holding's address may work now that its trades are in
   };
   DB.collection('trades').onSnapshot(snap=>{
     TDOC.clear(); const fixes = [];
@@ -8644,7 +8652,8 @@ function setView(v, fromHash, replace){
   view = VIEWS.includes(v) ? v : 'all';
   importFresh = true;
   if(!fromHash){
-    if(window.ATCNav) ATCNav.go('#'+view, replace);
+    if(window.ATCRouter) ATCRouter.trackerNavigated(view, replace);   // the website's router (routes/router.js)
+    else if(window.ATCNav) ATCNav.go('#'+view, replace);
     else { try{ history.replaceState(null,'','#'+view); }catch(e){ location.hash = view; } }
   }
   renderAll();
@@ -8677,7 +8686,7 @@ function renderAll(){
   try{ syncMnav(); }catch(e){}
   try{ renderIdx(); }catch(e){}
   renderTabs(); renderSummary();
-  const an = view==='analytics', misc = ['import','reports','audit','tools','daytrades','dayreport','performance','slbm','help'].includes(view);
+  const an = view==='analytics', misc = TOP_VIEWS.includes(view) && !an;
   document.querySelectorAll('.tn-item,.tn-mi').forEach(b=>{ if(b.dataset.view===view) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   { const mi = document.querySelector('.tn-mi[aria-current="page"]'), dl = document.getElementById('tn-drop-l'), db = document.getElementById('tn-drop');
     if(dl) dl.textContent = mi ? mi.querySelector('b').textContent : 'More';
@@ -8944,9 +8953,23 @@ document.getElementById('an-type').addEventListener('change', e=>{ anType = e.ta
     else return;
     t.blur(); renderPerf(); });
 })();
-window.addEventListener('hashchange', ()=>{ closeDrawer(); setView(location.hash.slice(1), true); });
-
 mergePortfolios();
-setView(location.hash.slice(1) || 'all', true);
+if(window.ATCRouter){
+  const shown = ATCRouter.attachTracker({
+    view: () => view,
+    hasView: v => VIEWS.includes(v),
+    viewName: id => (P(id) || {}).name || '',
+    ready: () => dbState !== 'loading',
+    show: v => { closeDrawer(true); setView(v, true); },
+    stocksReady: () => dbState !== 'loading' && (tradesIn || !DB),
+    hasStock: (type, key) => !!T(type) && rawOf(type, key).length > 0,
+    openStock: (type, key) => openDrawer(type, key, true),
+    closeStock: () => closeDrawer(true),
+  });
+  if(!shown) renderAll();
+} else {
+  window.addEventListener('hashchange', ()=>{ closeDrawer(); setView(location.hash.slice(1), true); });
+  setView(location.hash.slice(1) || 'all', true);
+}
 renderAsof();
 initDb();

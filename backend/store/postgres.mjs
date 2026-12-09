@@ -152,6 +152,17 @@ export async function createPgAdapter(url) {
         await c.query(`INSERT INTO atc_portfolios (owner_id, seq, reset_at) VALUES ($1,$2,$3) ON CONFLICT (owner_id) DO UPDATE SET seq = EXCLUDED.seq, reset_at = EXCLUDED.reset_at`, [ownerId, o.seq, o.resetAt]);
       });
     },
+    /* an account removed by the admin: its records, shares, sessions and the account itself, in one transaction */
+    async deleteUser(id) {
+      for (const k of [...pending.keys()]) if (k.startsWith(id + '\0')) pending.delete(k);
+      await tx(async c => {
+        await c.query('DELETE FROM atc_docs WHERE owner_id = $1', [id]);
+        await c.query('DELETE FROM atc_portfolios WHERE owner_id = $1', [id]);
+        await c.query('DELETE FROM atc_shares WHERE owner_id = $1 OR user_id = $1', [id]);
+        await c.query('DELETE FROM atc_sessions WHERE user_id = $1', [id]);
+        await c.query('DELETE FROM atc_users WHERE id = $1', [id]);
+      });
+    },
     async moveOwner(from, to) {
       await writePending();
       await tx(async c => {

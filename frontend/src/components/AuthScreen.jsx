@@ -6,6 +6,9 @@ import PasswordInput from './PasswordInput.jsx';
 import InfoPage from './InfoPage.jsx';
 import LoginBoard from './LoginBoard.jsx';
 import '../login.css';
+import { useRoute } from '../routes/useRoute.js';
+import { navigate } from '../routes/router.js';
+import { href } from '../routes/match.js';
 
 /* Small line icons used on the page. */
 const I = {
@@ -83,14 +86,15 @@ export default function AuthScreen({ info, invite, onDone }) {
     const on = () => { setTab((history.state && history.state.authTab) || firstTab.current); setErr(''); setMsg(''); setMenu(false); };
     addEventListener('popstate', on); return () => removeEventListener('popstate', on);
   }, []);
-  // #features / #benefits open the Features & Benefits page; any other address shows the login page
-  const [hash, setHash] = useState(location.hash);
-  useEffect(() => { const on = () => { setHash(location.hash); setMenu(false); if (!/^#(features|benefits)$/.test(location.hash)) window.scrollTo(0, 0); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
+  // the address (routes/routeTable.js): "features" / "benefits" open the Features & Benefits page, "login" the login page
+  const page = useRoute().path;
+  useEffect(() => { setMenu(false); if (page !== 'features' && page !== 'benefits') window.scrollTo(0, 0); }, [page]);
   useEffect(() => { if (!menu) return; const k = e => e.key === 'Escape' && setMenu(false); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [menu]);
-  const infoSection = hash === '#features' ? 'features' : hash === '#benefits' ? 'benefits' : '';
+  const infoSection = page === 'features' || page === 'benefits' ? page : '';
   const toLogin = t => {   // one Back step, not two (page + tab)
-    history.pushState({ authTab: t }, '', location.pathname + location.search + '#login');
-    setHash('#login'); window.scrollTo(0, 0); setTab(t); setErr(''); setMsg(''); setMenu(false);
+    navigate(href('login'));
+    try { history.replaceState({ ...history.state, authTab: t }, ''); } catch (e) {}
+    window.scrollTo(0, 0); setTab(t); setErr(''); setMsg(''); setMenu(false);
   };
 
   const submit = async e => {
@@ -137,19 +141,19 @@ export default function AuthScreen({ info, invite, onDone }) {
   /* The top bar of the dark panel: links · View demo · menu. `brand` adds the logo (the Features & Benefits page has no white panel). */
   const nav = (current, brand) => (
     <header className={'pt-nav' + (brand ? ' pt-nav-brand' : '')}>
-      {brand && <a className="pt-brand pt-brand-dark" href="#login" title="Back to the login page"><Logo size={40} /><span><b>ATC</b> Portfolio Tracker</span></a>}
+      {brand && <a className="pt-brand pt-brand-dark" href={href('login')} title="Back to the login page"><Logo size={40} /><span><b>ATC</b> Portfolio Tracker</span></a>}
       <nav className="pt-links" aria-label="About the tracker">
-        <a href="#login" aria-current={current === 'login' ? 'page' : undefined}>Login</a>
-        <a href="#features" aria-current={current === 'features' ? 'page' : undefined}>Features</a>
-        <a href="#benefits" aria-current={current === 'benefits' ? 'page' : undefined}>Benefits</a>
+        <a href={href('login')} aria-current={current === 'login' ? 'page' : undefined}>Login</a>
+        <a href={href('features')} aria-current={current === 'features' ? 'page' : undefined}>Features</a>
+        <a href={href('benefits')} aria-current={current === 'benefits' ? 'page' : undefined}>Benefits</a>
       </nav>
       <button type="button" className="pt-connect" onClick={openDemo}>View demo</button>
       <div className="pt-menuwrap">
         <button type="button" className="pt-burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(m => !m)}><Icon n={menu ? 'close' : 'menu'} size={26} /></button>
         {menu && <div className="pt-menu">
-          {current !== 'login' && <a href="#login">Login</a>}
-          <a href="#features">Features</a>
-          <a href="#benefits">Benefits</a>
+          {current !== 'login' && <a href={href('login')}>Login</a>}
+          <a href={href('features')}>Features</a>
+          <a href={href('benefits')}>Benefits</a>
           <button type="button" onClick={openDemo}>View demo</button>
           {canSignup && <button type="button" onClick={() => toLogin('signup')}>Create account</button>}
           <button type="button" onClick={() => setMode('local')}>Use without an account</button>
@@ -185,7 +189,7 @@ export default function AuthScreen({ info, invite, onDone }) {
       <div className="pt-frame">
         {/* left: the white sign-in panel */}
         <form className="pt-left" onSubmit={submit}>
-          <a className="pt-brand" href="#login" title="ATC Portfolio Tracker"><Logo size={46} /><span><b>ATC</b> Portfolio Tracker</span></a>
+          <a className="pt-brand" href={href('login')} title="ATC Portfolio Tracker"><Logo size={46} /><span><b>ATC</b> Portfolio Tracker</span></a>
 
           <div className="pt-body">
             <div className="pt-avatar"><Icon n="user" size={44} /></div>

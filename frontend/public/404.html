@@ -4,178 +4,191 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <title>404 - Look like you're lost</title>
+  <title>404 - Portfolio Not Found | ATC Portfolio Tracker</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/404/404.css" />
   <script src="/404/404.js" defer></script>
 </head>
 <body>
+  <div class="ambient-glow glow-left"></div>
+  <div class="ambient-glow glow-right"></div>
+
+  <header>
+    <a href="/" class="brand home-nav">
+      <span class="brand-icon">ATC</span>
+      <span>Portfolio Tracker</span>
+    </a>
+    <a href="/" class="nav-link home-nav">← Dashboard</a>
+  </header>
 
   <main>
-    <h1 class="error-404-heading" aria-label="Error 404">404</h1>
+    <section class="glass-card">
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusText">404 • Portfolio Valuation Missing</span>
+      </div>
 
-    <!-- Animated caveman scene (560x260 viewBox; overflow visible so he can fly up). Click him for a shock. -->
-    <div class="scene-wrapper">
-      <svg id="caveman-svg" viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" role="img"
-        aria-label="Animated caveman getting shocked by disconnected cables">
-        <defs>
-          <radialGradient id="shockGlowGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#fff8b0" stop-opacity="0.95" />
-            <stop offset="50%" stop-color="#ffe042" stop-opacity="0.7" />
-            <stop offset="100%" stop-color="#ffd000" stop-opacity="0" />
-          </radialGradient>
-          <radialGradient id="groundShadowGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#000000" stop-opacity="0.12" />
-            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
-          </radialGradient>
-        </defs>
+      <h1 class="error-hero" id="heroCode">404</h1>
 
-        <!-- background -->
-        <g id="background-scene">
-          <line x1="28" y1="235" x2="532" y2="235" stroke="#e5e5e5" stroke-width="2" stroke-linecap="round" />
-          <g id="left-cairn">
-            <path d="M98 235 C95 215, 112 204, 134 204 C156 204, 171 215, 168 235 Z" fill="#e4e7e5" />
-            <path d="M138 204 C158 205, 171 216, 168 235 L154 235 C156 220, 148 209, 138 204 Z" fill="#d8dcd9" />
-            <path d="M119 206 L124 134 C124 128, 142 128, 143 134 L147 206 Z" fill="#e4e7e5" />
-            <path d="M136 130 C140 130, 142 132, 143 134 L147 206 L138 206 Z" fill="#d8dcd9" />
-            <rect x="111" y="122" width="44" height="14" rx="7" fill="#e4e7e5" />
-            <path d="M142 122 L148 122 C152 122, 155 125, 155 129 C155 133, 152 136, 148 136 L142 136 Z" fill="#d8dcd9" />
-          </g>
-          <g id="left-bushes">
-            <path d="M62 235 C62 218, 76 210, 88 216 C92 204, 110 202, 118 214 C128 210, 142 218, 142 235 Z" fill="#62b046" />
-            <path d="M96 235 C96 223, 108 217, 118 221 C124 214, 138 216, 144 224 C152 222, 160 227, 160 235 Z" fill="#4a9630" />
-            <path d="M168 235 L172 226 L175 235 L179 228 L182 235 Z" fill="#62b046" />
-          </g>
-          <g id="right-monolith">
-            <path d="M388 235 L393 114 C394 86, 444 84, 449 114 L456 235 Z" fill="#ebeeec" />
-            <path d="M428 92 C440 96, 447 104, 449 114 L456 235 L438 235 L435 114 C434 104, 432 97, 428 92 Z" fill="#dfe3e0" />
-            <path d="M376 235 C376 226, 384 222, 390 227 C394 222, 402 225, 404 235 Z" fill="#62b046" />
-            <path d="M446 235 C447 224, 456 220, 463 226 C468 222, 476 226, 478 235 Z" fill="#4a9630" />
-          </g>
-          <ellipse id="caveman-shadow" cx="280" cy="235" rx="34" ry="6" fill="url(#groundShadowGrad)" />
-        </g>
+      <div class="scene-box" id="sceneTrigger" title="Click to help the Bull locate your portfolio value">
+        <svg class="scene-svg" viewBox="0 0 600 278" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#111f3d" />
+              <stop offset="100%" stop-color="#091226" />
+            </linearGradient>
+            <linearGradient id="bullFur" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8d5534" />
+              <stop offset="100%" stop-color="#5c341d" />
+            </linearGradient>
+            <linearGradient id="hornGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#cbd5e1" />
+              <stop offset="70%" stop-color="#f8fafc" />
+              <stop offset="100%" stop-color="#fbbf24" />
+            </linearGradient>
+            <radialGradient id="lensGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#00f5a0" stop-opacity="0.28" />
+              <stop offset="80%" stop-color="#00f5a0" stop-opacity="0.08" />
+              <stop offset="100%" stop-color="#00f5a0" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="beamGrad" x1="1" y1="0.5" x2="0" y2="0.5">
+              <stop offset="0%" stop-color="#00f5a0" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#00f5a0" stop-opacity="0" />
+            </linearGradient>
+          </defs>
 
-        <!-- electric shock aura and bolts -->
-        <g id="shock-effects" opacity="0">
-          <circle id="shock-aura-circle" cx="280" cy="172" r="78" fill="url(#shockGlowGrad)" />
-          <polygon id="shock-jagged-ring"
-            points="280,96 296,120 326,106 322,134 352,138 332,162 356,184 326,192 336,220 304,212 292,238 276,216 252,236 254,208 222,216 236,188 206,178 232,160 212,134 244,134 242,106 268,120"
-            fill="#ffe44d" opacity="0.55" />
-          <g stroke="#ffcc00" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-            <polyline points="222,132 204,120 212,110 194,98" />
-            <polyline points="338,132 356,120 348,110 366,98" />
-            <polyline points="215,186 196,192 202,202 184,208" />
-            <polyline points="345,186 364,192 358,202 376,208" />
-            <polyline points="280,104 274,84 286,78 278,60" />
-          </g>
-        </g>
+          <!-- Ground Shadow -->
+          <ellipse cx="305" cy="258" rx="245" ry="10" fill="rgba(0,0,0,0.48)" />
 
-        <!-- power cables -->
-        <g id="cables-layer">
-          <path id="cable-left-path" d="M 140 233 Q 190 233 250 185" fill="none" stroke="#222222" stroke-width="3.5" stroke-linecap="round" />
-          <path id="cable-right-path" d="M 412 233 Q 360 233 310 185" fill="none" stroke="#222222" stroke-width="3.5" stroke-linecap="round" />
-          <g id="plug-left" transform="translate(250, 185)">
-            <line x1="7" y1="-2.5" x2="13" y2="-2.5" stroke="#9ea4a8" stroke-width="1.8" stroke-linecap="round" />
-            <line x1="7" y1="2.5" x2="13" y2="2.5" stroke="#9ea4a8" stroke-width="1.8" stroke-linecap="round" />
-            <rect x="-5" y="-5" width="12" height="10" rx="2" fill="#2b2b2b" />
-          </g>
-          <g id="plug-right" transform="translate(310, 185)">
-            <line x1="-7" y1="-2.5" x2="-13" y2="-2.5" stroke="#9ea4a8" stroke-width="1.8" stroke-linecap="round" />
-            <line x1="-7" y1="2.5" x2="-13" y2="2.5" stroke="#9ea4a8" stroke-width="1.8" stroke-linecap="round" />
-            <rect x="-7" y="-5" width="12" height="10" rx="2" fill="#2b2b2b" />
-          </g>
-        </g>
+          <!-- Portfolio Terminal Screen -->
+          <g id="portfolioScreen">
+            <rect x="36" y="30" width="314" height="204" rx="16" fill="url(#screenGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" />
+            <circle cx="58" cy="50" r="4.2" fill="#ff4d6d" />
+            <circle cx="72" cy="50" r="4.2" fill="#fbbf24" />
+            <circle cx="86" cy="50" r="4.2" fill="#00f5a0" />
+            <text x="104" y="54" fill="#64748b" font-size="11.5" font-weight="700" letter-spacing="1">PORTFOLIO SUMMARY</text>
 
-        <!-- the caveman (moved by 404.js) -->
-        <g id="caveman-character" transform="translate(280, 182)">
-          <g id="leg-left" transform="translate(-10, 20) rotate(0)">
-            <rect x="-5.5" y="0" width="11" height="28" rx="5" fill="#e8aa82" />
-            <ellipse cx="-2" cy="29" rx="8" ry="4.5" fill="#e8aa82" />
+            <!-- Total Portfolio Value Box -->
+            <rect id="valueBox" x="56" y="70" width="274" height="84" rx="12" fill="rgba(255, 77, 109, 0.08)" stroke="rgba(255, 77, 109, 0.38)" stroke-width="1.3" stroke-dasharray="5 4" />
+            <text x="72" y="92" fill="#94a3b8" font-size="11" font-weight="700" letter-spacing="0.8">TOTAL PORTFOLIO VALUE</text>
+            <text id="portfolioValueText" x="72" y="128" fill="#ff4d6d" font-size="27" font-weight="800" letter-spacing="0.5">₹ --,--,---</text>
+            <text id="portfolioSubBadge" x="72" y="145" fill="#ff4d6d" font-size="11" font-weight="600">● Valuation unavailable on this URL</text>
+
+            <!-- Sub Cards -->
+            <rect x="56" y="166" width="131" height="52" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" />
+            <text x="68" y="185" fill="#64748b" font-size="10.5" font-weight="700">EQUITY &amp; MF</text>
+            <text id="holdingsText" x="68" y="206" fill="#cbd5e1" font-size="14" font-weight="700">Scanning...</text>
+
+            <rect x="199" y="166" width="131" height="52" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" />
+            <text x="211" y="185" fill="#64748b" font-size="10.5" font-weight="700">NET P&amp;L</text>
+            <text id="returnText" x="211" y="206" fill="#ff4d6d" font-size="14" font-weight="700">404 • N/A</text>
           </g>
-          <g id="leg-right" transform="translate(10, 20) rotate(0)">
-            <rect x="-5.5" y="0" width="11" height="28" rx="5" fill="#f0b690" />
-            <ellipse cx="2" cy="29" rx="8" ry="4.5" fill="#f0b690" />
+
+          <!-- Floating Question Marks -->
+          <g id="questionMarks">
+            <text class="question-float-1" x="372" y="56" fill="#ff4d6d" font-size="22" font-weight="800">?</text>
+            <text class="question-float-2" x="506" y="50" fill="#94a3b8" font-size="19" font-weight="800">?</text>
           </g>
-          <g id="torso-group">
-            <path d="M-21 -14 C-21 -22, 21 -22, 21 -14 L23 18 L-23 18 Z" fill="#f0b690" />
-            <path id="tunic-body" d="M-21 -14 L-6 -14 L22 2 L26 24 L17 19 L9 26 L0 19 L-9 26 L-17 19 L-26 24 L-22 2 Z" fill="#dd9642" />
-            <path d="M-21 -14 L-9 -16 L-4 2 L-22 2 Z" fill="#dd9642" />
-            <circle cx="-11" cy="-2" r="3.2" fill="#9c6122" />
-            <circle cx="5" cy="7" r="3.8" fill="#9c6122" />
-            <circle cx="-13" cy="12" r="2.8" fill="#9c6122" />
-            <circle cx="15" cy="14" r="2.5" fill="#9c6122" />
-            <circle cx="-2" cy="16" r="2.2" fill="#9c6122" />
-          </g>
-          <g id="arm-left" transform="translate(-19, -8) rotate(25)">
-            <rect x="-4.5" y="0" width="9" height="26" rx="4.5" fill="#f0b690" />
-            <circle cx="0" cy="27" r="5" fill="#f0b690" />
-          </g>
-          <g id="arm-right" transform="translate(19, -8) rotate(-25)">
-            <rect x="-4.5" y="0" width="9" height="26" rx="4.5" fill="#f0b690" />
-            <circle cx="0" cy="27" r="5" fill="#f0b690" />
-          </g>
-          <g id="head-group" transform="translate(0, -32)">
-            <g id="shock-hair" opacity="0">
-              <path d="M-28 0 L-36 -10 L-24 -12 L-28 -26 L-14 -20 L-8 -34 L2 -22 L12 -34 L16 -20 L28 -26 L24 -12 L36 -10 L28 0 Z" fill="#3e2415" />
+
+          <!-- Stock Market Bull Mascot -->
+          <g id="bullMascot">
+            <!-- Wagging Tail -->
+            <g class="bull-tail">
+              <path d="M480 192 Q508 184 512 164" stroke="#5c341d" stroke-width="5" stroke-linecap="round" fill="none" />
+              <ellipse cx="513" cy="160" rx="6" ry="9" transform="rotate(20 513 160)" fill="#3b1f10" />
             </g>
-            <path id="normal-hair-back" d="M-23 2 C-26 -14, -14 -24, 0 -24 C14 -24, 26 -14, 23 2 C25 10, 20 18, 12 18 L-12 18 C-20 18, -25 10, -23 2 Z" fill="#3e2415" />
-            <circle cx="-20" cy="0" r="4.5" fill="#f0b690" />
-            <circle cx="20" cy="0" r="4.5" fill="#f0b690" />
-            <ellipse cx="0" cy="0" rx="18.5" ry="17.5" fill="#f0b690" />
-            <path d="M-19 2 C-20 17, -12 25, 0 25 C12 25, 20 17, 19 2 C15 7, 9 9, 0 9 C-9 9, -15 7, -19 2 Z" fill="#3e2415" />
-            <path d="M-8 23 L-4 27 L0 24 L4 27 L8 23 Z" fill="#3e2415" />
-            <path d="M-20 -4 C-18 -18, -8 -23, 0 -23 C10 -23, 19 -17, 20 -4 C14 -10, 7 -11, 0 -8 C-7 -11, -14 -10, -20 -4 Z" fill="#3e2415" />
-            <ellipse cx="0" cy="2" rx="4.2" ry="3.2" fill="#e59e73" />
-            <ellipse id="mouth-shock" cx="0" cy="13" rx="4.5" ry="5.5" fill="#231209" opacity="0" />
-            <path id="mouth-normal" d="M-4 12 Q0 14 4 12" stroke="#231209" stroke-width="1.8" stroke-linecap="round" fill="none" />
-            <g id="eyes-normal">
-              <circle cx="-7" cy="-3" r="2.6" fill="#1e140d" />
-              <circle cx="7" cy="-3" r="2.6" fill="#1e140d" />
-              <path id="brow-left" d="M-11 -8 Q-7 -10 -3 -8" stroke="#3e2415" stroke-width="2" stroke-linecap="round" fill="none" />
-              <path id="brow-right" d="M3 -8 Q7 -10 11 -8" stroke="#3e2415" stroke-width="2" stroke-linecap="round" fill="none" />
+
+            <!-- Legs & Hooves -->
+            <rect x="424" y="196" width="16" height="52" rx="7" fill="#1e293b" />
+            <rect x="454" y="196" width="16" height="52" rx="7" fill="#0f172a" />
+            <path d="M420 246 L442 246 L444 256 L418 256 Z" fill="#334155" />
+            <path d="M452 246 L474 246 L476 256 L450 256 Z" fill="#1e293b" />
+
+            <!-- Muscular Fintech Suit Torso -->
+            <path d="M410 134 Q447 124 484 134 L488 202 L408 202 Z" fill="#162b4d" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            <!-- Crisp Shirt Collar & Tie -->
+            <polygon points="436,133 458,133 447,170" fill="#f1f5f9" />
+            <polygon id="bullTie" points="444,139 450,139 453,174 447,181 441,174" fill="#ff4d6d" />
+
+            <!-- Left Arm Holding Market Chart Tablet -->
+            <path d="M480 142 L508 174 L492 188 L470 162 Z" fill="#162b4d" />
+            <!-- Properly Rotated Tablet + Chart Group -->
+            <g transform="rotate(-12 502 177)">
+              <rect x="482" y="162" width="40" height="30" rx="6" fill="#091224" stroke="#00f5a0" stroke-width="1.5" />
+              <polyline points="489,182 497,175 503,178 514,168" fill="none" stroke="#00f5a0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
             </g>
-            <g id="eyes-shock" opacity="0">
-              <circle cx="-7.5" cy="-3" r="5" fill="#ffffff" stroke="#1e140d" stroke-width="1.2" />
-              <circle cx="7.5" cy="-3" r="5" fill="#ffffff" stroke="#1e140d" stroke-width="1.2" />
-              <circle cx="-7.5" cy="-3" r="1.6" fill="#1e140d" />
-              <circle cx="7.5" cy="-3" r="1.6" fill="#1e140d" />
+            <!-- Hand gripping bottom edge of tablet -->
+            <circle cx="497" cy="186" r="6.5" fill="#6b3e23" />
+
+            <!-- Bull Head Group -->
+            <g class="bull-head">
+              <!-- Horns -->
+              <path d="M422 86 Q398 74 400 50 Q409 66 429 76 Z" fill="url(#hornGrad)" />
+              <path d="M472 86 Q496 74 494 50 Q485 66 465 76 Z" fill="url(#hornGrad)" />
+
+              <!-- Ears -->
+              <ellipse cx="414" cy="94" rx="10" ry="5.5" transform="rotate(-22 414 94)" fill="#6b3e23" />
+              <ellipse cx="480" cy="94" rx="10" ry="5.5" transform="rotate(22 480 94)" fill="#6b3e23" />
+
+              <!-- Main Head -->
+              <rect x="420" y="76" width="54" height="54" rx="22" fill="url(#bullFur)" />
+              <!-- Forehead Fur Tuft -->
+              <path d="M434 76 Q447 64 460 76 Q452 83 447 80 Q442 83 434 76 Z" fill="#3b1f10" />
+
+              <!-- Smart Glasses -->
+              <rect x="425" y="92" width="17" height="12" rx="3.5" fill="rgba(0,245,160,0.12)" stroke="#38bdf8" stroke-width="1.8" />
+              <rect x="450" y="92" width="17" height="12" rx="3.5" fill="rgba(0,245,160,0.12)" stroke="#38bdf8" stroke-width="1.8" />
+              <line x1="442" y1="98" x2="450" y2="98" stroke="#38bdf8" stroke-width="1.8" />
+
+              <!-- Eyes looking towards Portfolio Value -->
+              <circle cx="432" cy="98" r="2.6" fill="#ffffff" />
+              <circle cx="431" cy="98" r="1.4" fill="#060d1a" />
+              <circle cx="457" cy="98" r="2.6" fill="#ffffff" />
+              <circle cx="456" cy="98" r="1.4" fill="#060d1a" />
+
+              <!-- Curious / Confused Eyebrows -->
+              <line id="bullBrowLeft" x1="426" y1="90" x2="440" y2="87" stroke="#2a150a" stroke-width="2.4" stroke-linecap="round" />
+              <line id="bullBrowRight" x1="466" y1="90" x2="452" y2="87" stroke="#2a150a" stroke-width="2.4" stroke-linecap="round" />
+
+              <!-- Snout / Muzzle -->
+              <rect x="425" y="107" width="44" height="24" rx="12" fill="#e0a985" />
+              <!-- Nostrils -->
+              <circle cx="438" cy="117" r="2.5" fill="#4a2815" />
+              <circle cx="456" cy="117" r="2.5" fill="#4a2815" />
+              <!-- Golden Septum Nose Ring -->
+              <path d="M442 124 A6 6 0 1 0 452 124" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" />
             </g>
-            <g id="eyes-dazed" opacity="0" stroke="#1e140d" stroke-width="1.8" stroke-linecap="round">
-              <line x1="-10" y1="-5.5" x2="-4.5" y2="0" />
-              <line x1="-4.5" y1="-5.5" x2="-10" y2="0" />
-              <line x1="4.5" y1="-5.5" x2="10" y2="0" />
-              <line x1="10" y1="-5.5" x2="4.5" y2="0" />
-            </g>
-            <g id="dizzy-stars" opacity="0">
-              <polygon id="star-1" points="0,-5 1.4,-1.5 5,-1.5 2,0.8 3.2,4.5 0,2.2 -3.2,4.5 -2,0.8 -5,-1.5 -1.4,-1.5" fill="#ffd000" transform="translate(-18, -28)" />
-              <polygon id="star-2" points="0,-4 1.1,-1.2 4,-1.2 1.6,0.6 2.5,3.6 0,1.8 -2.5,3.6 -1.6,0.6 -4,-1.2 -1.1,-1.2" fill="#ffae00" transform="translate(18, -26)" />
-              <polygon id="star-3" points="0,-3.5 1,-1 3.5,-1 1.4,0.5 2.2,3 0,1.5 -2.2,3 -1.4,0.5 -3.5,-1 -1,-1" fill="#ffe44d" transform="translate(0, -34)" />
+
+            <!-- Right Arm + Magnifying Glass Directly Over Portfolio Value -->
+            <g class="search-arm">
+              <!-- Arm -->
+              <path d="M416 144 L344 139 L344 153 L416 159 Z" fill="#162b4d" />
+              <!-- Magnifying Glass Handle (Behind hand) -->
+              <line x1="344" y1="146" x2="294" y2="128" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round" />
+              <!-- Bull Hand Gripping Handle (In front of handle) -->
+              <circle cx="342" cy="146" r="8.5" fill="#6b3e23" />
+              <!-- Scanner Light Cone Connected to Lens Rim -->
+              <polygon class="scan-beam" points="266,92 145,76 145,152 266,144" fill="url(#beamGrad)" />
+              <!-- Magnifying Glass Lens Positioned Over Total Value -->
+              <circle cx="268" cy="118" r="28" fill="url(#lensGlow)" stroke="#00f5a0" stroke-width="4" />
+              <path d="M254 106 A18 18 0 0 1 274 100" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.65" />
             </g>
           </g>
-        </g>
+        </svg>
+      </div>
 
-        <!-- sparks between the plugs -->
-        <g id="plug-sparks" opacity="0" transform="translate(280, 185)">
-          <circle cx="0" cy="0" r="8" fill="#fff799" opacity="0.85" />
-          <g stroke="#ffd000" stroke-width="2.2" stroke-linecap="round">
-            <line x1="0" y1="-6" x2="0" y2="-16" />
-            <line x1="0" y1="6" x2="0" y2="16" />
-            <line x1="-6" y1="-4" x2="-14" y2="-12" />
-            <line x1="6" y1="-4" x2="14" y2="-12" />
-            <line x1="-6" y1="4" x2="-14" y2="12" />
-            <line x1="6" y1="4" x2="14" y2="12" />
-          </g>
-        </g>
-      </svg>
-    </div>
+      <h2 class="headline" id="headlineText">Bull can't find your portfolio valuation!</h2>
+      <p class="subtext" id="subtextMsg">
+        Lagta hai yeh portfolio link expire ho gaya hai ya galat route par aa gaya hai. Apni total portfolio value locate karne ke liye neeche click karein.
+      </p>
 
-    <h2 class="lost-title">Look like you're lost</h2>
-    <p class="lost-subtitle">The page you are looking for not available!</p>
-    <a class="home-button" href="/">Go to Home</a>
+      <div class="actions">
+        <button class="btn-primary" id="locateBtn" type="button">
+          <span>🔍 Locate Portfolio Value</span>
+        </button>
+        <a href="/" class="btn-secondary home-nav">Back to Home</a>
+      </div>
+    </section>
   </main>
-
 </body>
 </html>

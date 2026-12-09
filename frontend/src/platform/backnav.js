@@ -1,5 +1,5 @@
 /* Browser Back button support.
-   - go(hash): moving to another page adds a history entry, so Back returns to the previous page
+   - go(hash, replace, state): moving to another page adds a history entry, so Back returns to the previous page
      instead of leaving the site.
    - open(close) / close(close): a popup (drawer, side panel, menu) adds a history entry while it is open,
      so Back closes the popup first. When the popup is closed by its own button, that entry is taken
@@ -12,11 +12,12 @@ const waiting = [];     // history changes held back until those have arrived
 
 function whenSettled(fn) { if (skipping) waiting.push(fn); else fn(); }
 
-function go(hash, replace) {
+/* state: kept with the history entry (the router notes where the user came from, to know whether Back stays in the app) */
+function go(hash, replace, state = null) {
   whenSettled(() => {
     if (location.hash === hash) return;
     const url = location.pathname + location.search + hash;
-    try { replace ? history.replaceState(null, '', url) : history.pushState(null, '', url); }
+    try { replace ? history.replaceState(state, '', url) : history.pushState(state, '', url); }
     catch (e) { location.hash = hash; }
   });
 }

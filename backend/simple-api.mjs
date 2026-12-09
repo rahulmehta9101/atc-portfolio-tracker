@@ -15,7 +15,7 @@
    Settings: in .env (see .env.example). Use HTTPS (e.g. behind nginx or Caddy) when the server is reachable
    from the internet, so passwords are not sent in plain text. */
 import http from 'node:http';
-import { readFile, writeFile, rename, mkdir, readdir, unlink, stat } from 'node:fs/promises';
+import { readFile, writeFile, rename, mkdir, readdir, unlink, stat, rm } from 'node:fs/promises';
 import { createReadStream, existsSync } from 'node:fs';
 import { join, extname, resolve, dirname, sep } from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -558,7 +558,21 @@ async function api(req, res, url) {
   /* ---- admin ---- */
   if (p.startsWith('/admin/')) {
     if (!user.isAdmin) return send(res, 404, { error: 'Unknown API call' });   // to anyone else these do not exist
-    if (p === '/admin/users') return send(res, 200, { users: store.listUsers() });
+    if (p === '/admin/users') return send(res, 200, { users: store.adminUsers() });
+    /* remove an account for good: the account, its portfolio, its uploaded files and the copies kept before imports */
+    const del = /^\/admin\/users\/([a-f0-9]+)$/.exec(p);
+    if (del && req.method === 'DELETE') {
+      if (del[1] === user.id) return send(res, 400, { error: 'You cannot remove your own account.' });
+      let gone;
+      try { gone = await store.removeUser(del[1]); }
+      catch (e) { return send(res, e.status || 500, { error: e.message }); }
+      if (!gone) return send(res, 404, { error: 'No such user.' });
+      feed.forget(gone.id);
+      await rm(ownerFiles(gone.id), { recursive: true, force: true }).catch(e => console.error('[admin] could not delete files of', gone.email, e.message));
+      for (const f of await beforeImportFiles(gone.id).catch(() => [])) await unlink(join(BACKUPS, f)).catch(() => {});
+      console.log(`[admin] ${user.email} removed the account ${gone.email}`);
+      return send(res, 200, { ok: true, email: gone.email });
+    }
     const m = /^\/admin\/users\/([a-f0-9]+)\/password$/.exec(p);
     if (m && req.method === 'POST') {
       const pw = randomBytes(6).toString('base64url');

@@ -29,7 +29,8 @@
     "preview": "vite preview --config frontend/vite.config.js",
     "start": "node scripts/start.mjs",
     "server": "node backend/simple-api.mjs",
-    "users": "node backend/scripts/users.mjs"
+    "users": "node backend/scripts/users.mjs",
+    "test:routes": "node --test frontend/src/routes/routes.test.js"
   },
   "dependencies": {
     "jszip": "3.10.1",

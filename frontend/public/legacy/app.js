@@ -590,7 +590,7 @@ function anList(){
 try{ const s = JSON.parse(localStorage.getItem('rdv-sort2')||'null'); if(s){ sortKey=s.k; sortDir=s.d; } }catch(e){}
 try{ const v = localStorage.getItem('rdv-range'), r = +v; if(v!==null && [0,22,66,130,250].includes(r)) anRange = r; }catch(e){}
 try{ const a = localStorage.getItem('rdv-antype'); if(a && (T(a) || a==='mtf')) anType = a; }catch(e){}
-try{ const a = localStorage.getItem('rdv-asset'); if(a==='all' || a==='mtf' || a==='fno' || (a && T(a))) assetType = a; }catch(e){}
+try{ const a = localStorage.getItem('rdv-asset'); if(a==='all' || a==='mtf' || a==='fno' || a==='slbm' || (a && T(a))) assetType = a; }catch(e){}
 const dataView = () => TOP_VIEWS.includes(view) ? 'all' : view;
 
 /* ================================================================
@@ -823,6 +823,7 @@ const NOTES = {
   fd:'Value today includes interest accrued so far, compounded quarterly.',
   fno:'Click any contract to see its trades.',
   mtf:'Click any stock to see its MTF buys and interest.',
+  slbm:'Shares lent through NSE securities lending and borrowing. Click a row to see the fee worked out, or to change or delete it.',
 };
 function renderAtabs(list){
   const by = byType(list), all = totals(list);
@@ -831,7 +832,8 @@ function renderAtabs(list){
       <span class="av">${t.count ? `${compact(t.cur)} · ${t.count}` : 'None yet'}</span></button>`;
   const mt = mtfData(dataView()), fd = fnoData(dataView());
   document.getElementById('atabs').innerHTML = chip('all','All investments','var(--accent)',all)
-    + TYPES.map(t=>chip(t.id,t.label,tcol(t.id),by[t.id]) + (t.id==='stocks' ? chip('mtf','MTF','#d97706',{count:mt.open.length, cur:mt.tot.cur}) + (fd.open.length || fd.closed.length ? chip('fno','F&amp;O','#0e7490',{count:fd.open.length, cur:fd.tot.cur}) : '') : '')).join('');
+    + TYPES.map(t=>chip(t.id,t.label,tcol(t.id),by[t.id]) + (t.id==='stocks' ? chip('mtf','MTF','#d97706',{count:mt.open.length, cur:mt.tot.cur}) + (fd.open.length || fd.closed.length ? chip('fno','F&amp;O','#0e7490',{count:fd.open.length, cur:fd.tot.cur}) : '')
+      + (SLBL.lend.length || canSave ? chip('slbm','SLBM','#7c3aed',slbmChip(dataView())) : '') : '')).join('');
 }
 /* ================= MTF (Margin Trading Facility) =================
    MTF buys come from contract notes whose trade line (or section) is marked [MTF]; the trade keeps mtf:true.
@@ -1234,6 +1236,131 @@ function fnoData(dv){
   tot.plPct = tot.invested ? tot.pl/tot.invested*100 : 0;
   return {open, closed:closed.sort((a,b)=> a.last<b.last ? 1 : -1), tot, noPrice: open.some(r=>r.ltp==null)};
 }
+/* ================= SLBM (shares lent through NSE securities lending and borrowing) =================
+   One document per lend order in the "slblend" collection: account, stock, order and expiry dates, shares,
+   fee a share, gross fee (typed only when fills came at different prices), brokerage %, other charges.
+   Brokerage = gross × the broker's % (15% or 5% so far), GST = 18% of the brokerage, net income = gross −
+   brokerage − GST − other charges. Each part is rounded to the paisa, as on the contract note.
+   The fee is income, not an investment, so SLBM is not added to the investment totals. */
+var SLBL = {lend:[], form:null, del:'', msg:''};
+const SLBM_OPEN = new Set();
+const SLB_GST = 18, r2 = v => Math.round((+v||0)*100)/100;
+const slbCalc = r => { const g = r2(+r.gross || (+r.qty||0)*(+r.fee||0)), b = r2(g*(+r.brk||0)/100), t = r2(b*SLB_GST/100), o = r2(r.oth); return {g, b, t, o, x:r2(b + t + o), n:r2(g - b - t - o)}; };
+const slbStatus = r => { const t = todayIso(); if(!r.ed) return {k:'open', l:'Open', s:'no expiry date'}; if(r.ed < t) return {k:'done', l:'Ended', s:'ended ' + fmtDate(r.ed)};
+  const d = Math.round((parseDay(r.ed) - parseDay(t))/864e5); return {k:'open', l:'Open', s:d===0 ? 'ends today' : `${d} day${d===1?'':'s'} left`}; };
+const slbmList = dv => SLBL.lend.filter(r=>dv==='all' || r.pid===dv);
+function slbmChip(dv){ const L = slbmList(dv); return {count:L.filter(r=>slbStatus(r).k==='open').length, cur:L.reduce((t,r)=>t + slbCalc(r).n, 0)}; }
+function slbHeldBy(pid, sym){ let q = 0; const p = P(pid); if(!p) return 0;
+  try{ rawPositions(p).forEach(r=>{ if(r.type==='stocks' && String((SYMS||{})[r.key]||'').toUpperCase().replace(/^(NSE|BSE):/,'')===sym) q += r.qty; }); }catch(e){} return q; }
+function slbNameOf(sym){ for(const [n, v] of Object.entries(SYMS||{})) if(String(v).toUpperCase().replace(/^(NSE|BSE):/,'')===sym) return n; return ''; }
+function slbNewForm(dv){ const last = SLBL.lend.slice().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''))[0];
+  return {id:'', pid:dv!=='all' ? dv : (last && last.pid) || (PORTFOLIOS[0]||{}).id || '', sym:'', od:todayIso(), ed:'', qty:'', fee:'', gross:'', brk:last ? last.brk : 15, oth:'', grossTyped:false}; }
+const slbN2 = v => (+v||0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+function slbHint(f){ if(!f.pid || !f.sym) return ''; const h = slbHeldBy(f.pid, f.sym), nm = esc((P(f.pid)||{name:''}).name);
+  return !h ? `${nm} holds no ${esc(f.sym)} shares in the tracker.` : +f.qty > h ? `<span class="down">${nm} holds only ${qf.format(h)} ${esc(f.sym)} shares.</span>` : `${nm} holds ${qf.format(h)} ${esc(f.sym)} shares.`; }
+function slbCalcLine(f){ const c = slbCalc({...f, gross:f.grossTyped ? f.gross : ''});
+  return c.g ? `Gross ₹${slbN2(c.g)} − brokerage ₹${slbN2(c.b)} − GST ₹${slbN2(c.t)}${c.o ? ` − other ₹${slbN2(c.o)}` : ''} = <b class="up">net ₹${slbN2(c.n)}</b>` : 'Enter shares and fee to see the net income.'; }
+function slbFormHtml(f){
+  const c = slbCalc({...f, gross:f.grossTyped ? f.gross : ''}), syms = [...new Set(Object.values(SYMS||{}).map(v=>String(v).toUpperCase().replace(/^(NSE|BSE):/,'')))].sort();
+  return `<form class="slbl-form" id="slbl-form" autocomplete="off">
+    <h3>${f.id ? 'Change this SLBM lending' : 'Add an SLBM lending'}</h3>
+    <div class="slbl-grid">
+      <label class="fld"><span>Account</span><select name="pid">${PORTFOLIOS.map(p=>`<option value="${esc(p.id)}" ${p.id===f.pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label class="fld"><span>Stock (NSE symbol)</span><input name="sym" list="slbl-syms" value="${esc(f.sym)}" required placeholder="e.g. KFINTECH" style="text-transform:uppercase"></label>
+      <label class="fld"><span>Order date</span><input name="od" type="date" value="${esc(f.od)}" required></label>
+      <label class="fld"><span>Expiry date</span><input name="ed" type="date" value="${esc(f.ed)}"></label>
+      <label class="fld"><span>Shares</span><input name="qty" type="number" min="1" step="1" inputmode="numeric" value="${esc(f.qty)}" required></label>
+      <label class="fld"><span>Fee a share (₹)</span><input name="fee" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(f.fee)}" required></label>
+      <label class="fld"><span>Gross fee (₹)</span><input name="gross" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(f.grossTyped ? f.gross : (c.g ? c.g.toFixed(2) : ''))}" placeholder="shares × fee"></label>
+      <label class="fld"><span>Brokerage (%)</span><input name="brk" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${esc(f.brk)}" required></label>
+      <label class="fld"><span>Other charges (₹)</span><input name="oth" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(f.oth)}" placeholder="0"></label>
+    </div>
+    <datalist id="slbl-syms">${syms.map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>
+    <p class="slbl-calc" id="slbl-calc">${slbCalcLine(f)}</p>
+    <p class="msg" id="slbl-hint">${slbHint(f)}</p>
+    <div class="slbl-acts"><button type="submit" class="btn primary sm">${f.id ? 'Save changes' : 'Add'}</button><button type="button" class="btn sm" data-slbl-cancel>Cancel</button></div>
+  </form>`;
+}
+function renderSlbmHead(dv){
+  const panel = document.getElementById('mtf-panel'), tbl = document.getElementById('tbl');
+  document.getElementById('hold-title').textContent = dv==='all' ? 'Combined · SLBM' : `${P(dv).name}'s SLBM`;
+  const q = query.trim().toLowerCase(), all = slbmList(dv).map(r=>({...r, c:slbCalc(r), st:slbStatus(r), acct:(P(r.pid)||{name:r.pid}).name}));
+  const open = all.filter(r=>r.st.k==='open'), sum = (L, k) => L.reduce((t,r)=>t + r.c[k], 0);
+  panel.hidden = false; panel.dataset.form = SLBL.form ? '1' : '';
+  panel.innerHTML = `<div class="slbm-top">
+      <div class="slb-sum slbl-sum"><span>Open <b>${open.length}</b></span><span>Gross fee <b>₹${slbN2(sum(all,'g'))}</b></span><span>Brokerage + GST <b>₹${slbN2(sum(all,'x'))}</b></span><span>Net income <b class="up">₹${slbN2(sum(all,'n'))}</b></span><span>From open lendings <b>₹${slbN2(sum(open,'n'))}</b></span></div>
+      ${canSave && !SLBL.form ? '<button type="button" class="btn primary sm" data-slbl-add>+ Add SLBM lending</button>' : ''}
+    </div>
+    ${SLBL.msg ? `<p class="msg ${/^Could/.test(SLBL.msg) ? 'err' : ''}" role="status">${esc(SLBL.msg)}</p>` : ''}
+    ${SLBL.form ? slbFormHtml(SLBL.form) : ''}`;
+  const rows = all.map(r=>({...r, name:r.sym, invested:r.c.g, exp:r.c.x, pl:r.c.n, cur:r.c.n, ord:r.od || ''}))
+    .filter(r=>!q || r.sym.toLowerCase().includes(q) || r.acct.toLowerCase().includes(q));
+  if(!all.length){
+    tbl.className = 'tbl-fno tbl-slbm';
+    tbl.innerHTML = `<tbody><tr><td class="empty" style="position:static"><div class="mtf-empty">No SLBM lendings yet${dv==='all' ? '' : ` in ${esc(P(dv).name)}`}.${canSave ? ' Click <b>+ Add SLBM lending</b> above to record one.' : ''}</div></td></tr></tbody>`;
+    return;
+  }
+  const cols = [
+    {k:'name', l:'Stock', h:r=>{ const co = slbNameOf(r.sym); return `<div class="stk"><div>${CHEV}<div><span class="nm">${esc(r.sym)}</span><span class="sname">${dv==='all' ? esc(r.acct) : esc(co)}</span></div></div><span class="stk-tools"><span class="slbl-st slbl-${r.st.k}">${r.st.l}</span></span></div>`; }},
+    {k:'ord', l:'Order date', h:r=>r.od ? fmtDate(r.od) : DASH},
+    {k:'ed', l:'Expiry date', h:r=>two(r.ed ? fmtDate(r.ed) : DASH, esc(r.st.s))},
+    {k:'qty', l:'Shares', h:r=>qf.format(+r.qty||0)},
+    {k:'fee', l:'Fee / share', h:r=>price(+r.fee||0)},
+    {k:'invested', l:'Gross fee', h:r=>price(r.c.g)},
+    {k:'exp', l:'Total expense', h:r=>two(price(r.c.x), `brokerage ${+r.brk}% + GST`)},
+    {k:'pl', l:'Net income', h:r=>`<span class="up"><b>${price(r.c.n)}</b></span>`}];
+  sortRows(rows, cols);
+  const tq = rows.reduce((t,r)=>t + (+r.qty||0), 0), tg = sum(rows,'g'), tx = sum(rows,'x'), tn = sum(rows,'n');
+  const foot = `<td>Total · ${rows.length} lending${rows.length===1?'':'s'}</td><td></td><td></td><td>${qf.format(tq)}</td><td></td><td>${price(tg)}</td><td>${price(tx)}</td><td><span class="up"><b>${price(tn)}</b></span></td>`;
+  const mTot = mcard({cls:'mc-tot', top:`${rows.length} lending${rows.length===1?'':'s'} · ${open.length} open`, name:'<span>Total</span>', invested:tg, invLabel:'Gross fee', l3:'', cur:tn, curLabel:'Net income', r4:`Expense <b>${money(tx)}</b>`});
+  const detail = r => `<div class="xpanel"><div class="xtop"><span><b>${esc(r.sym)}</b> · ${esc(r.acct)}<span class="xhint">Ordered ${r.od ? fmtDate(r.od) : '—'}${r.ed ? ` · expires ${fmtDate(r.ed)}` : ''} · ${qf.format(+r.qty||0)} shares at ₹${slbN2(r.fee)}</span></span></div>
+      <div class="slbm-calc">
+        <span>Gross fee <b>₹${slbN2(r.c.g)}</b>${r.gross ? ' <small>(typed)</small>' : ''}</span><span>− Brokerage ${+r.brk}% <b>₹${slbN2(r.c.b)}</b></span><span>− GST 18% <b>₹${slbN2(r.c.t)}</b></span>${r.c.o ? `<span>− Other charges <b>₹${slbN2(r.c.o)}</b></span>` : ''}<span>= Net income <b class="up">₹${slbN2(r.c.n)}</b></span>
+      </div>
+      ${canSave ? `<div class="slbl-acts">${SLBL.del===r.id ? `<span class="slbl-cf">Delete this lending? <button type="button" class="btn danger sm" data-slbl-delok="${esc(r.id)}">Yes, delete</button> <button type="button" class="btn sm" data-slbl-delno>No</button></span>` : `<button type="button" class="btn sm" data-slbl-edit="${esc(r.id)}">Edit</button><button type="button" class="btn sm" data-slbl-del="${esc(r.id)}">Delete</button>`}</div>` : ''}
+    </div>`;
+  tbl.className = 'tbl-fno tbl-slbm';
+  tbl.innerHTML = headRow(cols, effSort, sortDirFor(), 'sort').replace('</thead>', `<tr class="tot-row">${foot}${mTot}</tr></thead>`) + `<tbody>${rows.map(r=>{
+      const op = SLBM_OPEN.has(r.id);
+      const mc = mcard({top:`${esc(r.acct)} · ${qf.format(+r.qty||0)} shares · ₹${slbN2(r.fee)}/share`, name:`${CHEV}<span>${esc(r.sym)}</span>`, invested:r.c.g, invLabel:'Gross fee', r3:`<span class="slbl-st slbl-${r.st.k}">${r.st.l}</span> ${esc(r.st.s)}`, cur:r.c.n, curLabel:'Net income', r4:`Expense <b>${money(r.c.x)}</b>`});
+      return `<tr tabindex="0" data-slbmrow="${esc(r.id)}" aria-expanded="${op}" class="${r.st.k==='done' ? 'zero-row' : ''}" aria-label="${esc(r.sym)}, ${esc(r.acct)}, ${op?'hide':'show'} details">${cols.map(c=>`<td>${c.h(r)}</td>`).join('')}${mc}</tr>`
+        + (op ? `<tr class="xrow"><td colspan="${cols.length}">${detail(r)}</td></tr>` : ''); }).join('')
+    || `<tr><td colspan="${cols.length}" class="empty" style="position:static">No SLBM lendings match “${esc(query)}”.</td></tr>`}</tbody>`;
+}
+function slbFormRead(form){
+  const g = n => form.elements[n] ? form.elements[n].value : '', f = SLBL.form;
+  f.pid = g('pid'); f.sym = g('sym').trim().toUpperCase(); f.od = g('od'); f.ed = g('ed'); f.qty = g('qty'); f.fee = g('fee'); f.brk = g('brk'); f.oth = g('oth');
+  const gv = g('gross'), auto = ((+f.qty||0)*(+f.fee||0)).toFixed(2);
+  f.grossTyped = gv!=='' && Math.abs(+gv - +auto) > 0.004; f.gross = f.grossTyped ? gv : '';
+}
+document.addEventListener('input', e=>{
+  const form = e.target.closest && e.target.closest('#slbl-form'); if(!form || !SLBL.form) return;
+  const nm = e.target.name; slbFormRead(form);
+  if(nm==='qty' || nm==='fee'){ SLBL.form.grossTyped = false; SLBL.form.gross = ''; const gi = form.elements.gross; if(gi){ const c = (+SLBL.form.qty||0)*(+SLBL.form.fee||0); gi.value = c ? c.toFixed(2) : ''; } }
+  const cl = document.getElementById('slbl-calc'); if(cl) cl.innerHTML = slbCalcLine(SLBL.form);
+  const hn = document.getElementById('slbl-hint'); if(hn) hn.innerHTML = slbHint(SLBL.form);
+});
+document.addEventListener('change', e=>{ const form = e.target.closest && e.target.closest('#slbl-form'); if(!form || !SLBL.form) return; slbFormRead(form); const hn = document.getElementById('slbl-hint'); if(hn) hn.innerHTML = slbHint(SLBL.form); });
+document.addEventListener('submit', async e=>{
+  const form = e.target.closest && e.target.closest('#slbl-form'); if(!form) return; e.preventDefault();
+  if(!SLBL.form || !canSave || !DB) return; slbFormRead(form); const f = SLBL.form;
+  if(!f.sym || !(+f.qty > 0) || !(+f.fee >= 0) || !f.od){ SLBL.msg = 'Could not save: fill in the stock, shares, fee and order date.'; renderTable(); return; }
+  const id = f.id || ('l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), old = SLBL.lend.find(r=>r.id===id) || {};
+  const doc = {pid:f.pid, sym:f.sym, od:f.od, ed:f.ed || '', qty:Math.round(+f.qty), fee:+f.fee, gross:f.grossTyped ? +f.gross : 0, brk:+f.brk || 0, oth:+f.oth || 0, createdAt:old.createdAt || new Date().toISOString(), updatedAt:new Date().toISOString()};
+  try{ await DB.collection('slblend').doc(id).set(doc); SLBL.msg = `${f.id ? 'Saved' : 'Added'} ${f.sym} for ${(P(f.pid)||{name:''}).name}.`; SLBL.form = null; }
+  catch(err){ SLBL.msg = 'Could not save just now. Try again.'; }
+  renderTable();
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest) return;
+  if(e.target.closest('[data-slbl-add]')){ SLBL.form = slbNewForm(dataView()); SLBL.del = ''; SLBL.msg = ''; renderTable(); document.querySelector('#slbl-form [name=sym]')?.focus(); return; }
+  if(e.target.closest('[data-slbl-cancel]')){ SLBL.form = null; renderTable(); return; }
+  const ed = e.target.closest('[data-slbl-edit]'); if(ed){ const r = SLBL.lend.find(x=>x.id===ed.dataset.slblEdit); if(r){ SLBL.form = {id:r.id, pid:r.pid, sym:r.sym, od:r.od, ed:r.ed||'', qty:String(r.qty), fee:String(r.fee), gross:r.gross ? String(r.gross) : '', brk:r.brk, oth:r.oth ? String(r.oth) : '', grossTyped:!!r.gross}; SLBL.msg = ''; renderTable(); document.getElementById('slbl-form')?.scrollIntoView({block:'nearest'}); } return; }
+  const dl = e.target.closest('[data-slbl-del]'); if(dl){ SLBL.del = dl.dataset.slblDel; renderTable(); return; }
+  if(e.target.closest('[data-slbl-delno]')){ SLBL.del = ''; renderTable(); return; }
+  const dk = e.target.closest('[data-slbl-delok]'); if(dk){ const id = dk.dataset.slblDelok, r = SLBL.lend.find(x=>x.id===id); SLBL.del = '';
+    if(DB && canSave) DB.collection('slblend').doc(id).delete().then(()=>{ SLBL.msg = r ? `Deleted ${r.sym} for ${(P(r.pid)||{name:''}).name}.` : 'Deleted.'; SLBM_OPEN.delete(id); renderTable(); }, ()=>{ SLBL.msg = 'Could not delete just now. Try again.'; renderTable(); }); return; }
+});
 function renderFno(dv){
   const panel = document.getElementById('mtf-panel'), tbl = document.getElementById('tbl'), fd = fnoData(dv), T0 = fd.tot;
   document.getElementById('hold-title').textContent = dv==='all' ? 'Combined · F&O' : `${P(dv).name}'s F&O`;
@@ -1388,7 +1515,7 @@ function renderTable(){
   const oz = document.getElementById('opt-zero'); if(oz) oz.checked = showZero;
   document.getElementById('act-btn').classList.toggle('on', showZero);
   document.getElementById('search-box').hidden = assetType==='all';
-  const mp = document.getElementById('mtf-panel'); if(mp && assetType!=='mtf' && assetType!=='fno'){ mp.hidden = true; mp.innerHTML = ''; }
+  const mp = document.getElementById('mtf-panel'); if(mp && assetType!=='mtf' && assetType!=='fno' && assetType!=='slbm'){ mp.hidden = true; mp.innerHTML = ''; }
   const am = document.getElementById('act-mtf');
   if(am){ am.hidden = !(assetType==='mtf' && canSave);
     am.innerHTML = am.hidden ? '' : `<button type="button" class="act-item act-btn" data-mtf-add><span><b>+ Add MTF trade</b><small>One MTF buy by hand: stock, date, quantity and rate.</small></span></button>
@@ -1396,6 +1523,7 @@ function renderTable(){
       <button type="button" class="act-item act-btn" data-mtf-set><span><b>MTF settings</b><small>Interest rate and your margin, for all or each portfolio.</small></span></button>`; }
   if(assetType==='mtf'){ bar.hidden = true; renderMtf(dv); return; }
   if(assetType==='fno'){ bar.hidden = true; renderFno(dv); return; }
+  if(assetType==='slbm'){ bar.hidden = true; renderSlbmHead(dv); return; }
 
   if(assetType==='all'){
     document.getElementById('hold-title').textContent = dv==='all' ? 'All investments' : `${P(dv).name}'s investments`;
@@ -2634,7 +2762,7 @@ function slbHeld(){
   PORTFOLIOS.forEach(p=>{ let rows = []; try{ rows = rawPositions(p); }catch(e){}
     rows.forEach(r=>{ if(r.type!=='stocks' || !(r.qty > 0)) return;
       const sym = String((SYMS||{})[r.key] || '').toUpperCase().replace(/^(NSE|BSE):/, ''); if(!sym) return;
-      const h = m.get(sym) || {sym, name:r.key, qty:0, by:[]}; h.qty += r.qty; h.by.push([p.name, r.qty]); m.set(sym, h); }); });
+      const h = m.get(sym) || {sym, name:r.key, qty:0, by:[]}; h.qty += r.qty; h.by.push([p.name, r.qty, p.id]); m.set(sym, h); }); });
   return m;
 }
 async function slbFetchJson(url){
@@ -2674,6 +2802,9 @@ function renderSlbm(){
   const keepAuto = document.getElementById('slb-auto');   // the email settings box keeps what is being typed when the list is drawn again
   const sv = SLB.saved, today = todayIso();
   const nowN = new Date().getFullYear()*12 + new Date().getMonth(), slbN = m => /^[A-Z][a-z]{2}-\d{4}$/.test(m||'') ? Number(m.slice(4))*12 + SLB_MON.indexOf(m.slice(0,3)) : 1e9;
+  // open SLBM lendings (the SLBM head), by account and stock: those accounts show in red
+  const lent = new Map(); SLBL.lend.forEach(l=>{ if(slbStatus(l).k!=='open') return; const k = l.pid+'|'+String(l.sym||'').toUpperCase(), x = lent.get(k) || {q:0, ed:''}; x.q += +l.qty||0; if(l.ed && (!x.ed || l.ed > x.ed)) x.ed = l.ed; lent.set(k, x); });
+  const lentN = r => r.h.by.filter(b=>lent.has(b[2]+'|'+r.s)).length;
   const held = slbHeld(), series = ((sv && sv.series) || []).filter(x=>slbN(x.month) > nowN), si = Math.min(SLB.ser, Math.max(0, series.length - 1)), cur = series[si];
   if((!sv || sv.day !== today || !series.length) && held.size && !SLB.busy && SLB.tried !== today) setTimeout(()=>slbRefresh(false), 0);
   const n2 = v => v ? (+v).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}) : '—', q = v => v ? qf.format(Math.round(v)) : '—';
@@ -2690,13 +2821,14 @@ function renderSlbm(){
         <thead><tr><th class="tl">Share</th><th>Your qty</th><th>Best bid<small>₹ a share × qty</small></th><th>Best offer<small>₹ a share × qty</small></th><th>Last traded<small>₹ a share</small></th><th>Yield<small>% a year</small></th><th>Open positions</th><th>Volume</th><th>Share price<small>spot · futures</small></th></tr></thead>
         <tbody>${shown.length ? shown.map(r=>{ const op = SLB.open.has(r.s); return `<tr class="slb-row ${r.bp > 0 ? 'slb-bid' : ''}" data-slb-row="${esc(r.s)}" tabindex="0" role="button" aria-expanded="${op}" title="Click to see the accounts">
           <td class="tl"><span class="nm">${CHEV}${esc(r.h.name)}</span><small>${esc(r.s)}</small></td>
-          <td>${q(r.h.qty)}<small>${r.h.by.length} account${r.h.by.length===1?'':'s'}</small></td>
+          <td>${q(r.h.qty)}<small>${r.h.by.length} account${r.h.by.length===1?'':'s'}${lentN(r) ? ` · <span class="down">${lentN(r)} lent</span>` : ''}</small></td>
           <td>${r.bp > 0 ? `<b class="up">₹${n2(r.bp)}</b><small>× ${q(r.bq)}</small>` : '—'}</td>
           <td>${r.op > 0 ? `₹${n2(r.op)}<small>× ${q(r.oq)}</small>` : '—'}</td>
           <td>${r.ltp > 0 ? '₹' + n2(r.ltp) : '—'}</td>
           <td>${r.y > 0 ? (+r.y).toFixed(2) + '%' : '—'}</td>
           <td>${q(r.oi)}</td><td>${q(r.v)}</td>
-          <td>${r.u > 0 ? '₹' + n2(r.u) : '—'}<small>${r.f > 0 ? '₹' + n2(r.f) : ''}</small></td></tr>${op ? `<tr class="slb-acc" data-sort-child><td colspan="9"><div class="slb-accs">${[...r.h.by].sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<span><b>${esc(n)}</b> ${q(v)} share${v===1?'':'s'}${r.bp > 0 ? `<small>if all lent at ₹${n2(r.bp)}: ₹${qf.format(Math.round(v*r.bp))}</small>` : ''}</span>`).join('')}</div>${r.ca ? `<p class="msg">Last corporate action: ${esc(r.ca)}</p>` : ''}</td></tr>` : ''}`; }).join('') : `<tr><td class="tl" colspan="9">No borrower bids on your shares in ${esc(cur.month)} right now.</td></tr>`}</tbody>
+          <td>${r.u > 0 ? '₹' + n2(r.u) : '—'}<small>${r.f > 0 ? '₹' + n2(r.f) : ''}</small></td></tr>${op ? `<tr class="slb-acc" data-sort-child><td colspan="9"><div class="slb-accs">${[...r.h.by].sort((a,b)=>b[1]-a[1]).map(([n,v,pid])=>{ const L = lent.get(pid+'|'+r.s); return L ? `<span class="slb-lent"><b>${esc(n)}</b> ${q(v)} share${v===1?'':'s'}<small>Lent ${q(L.q)}${L.ed ? ` till ${fmtDate(L.ed)}` : ''}</small></span>`
+    : `<span><b>${esc(n)}</b> ${q(v)} share${v===1?'':'s'}${r.bp > 0 ? `<small>if all lent at ₹${n2(r.bp)}: ₹${qf.format(Math.round(v*r.bp))}</small>` : ''}</span>`; }).join('')}</div>${r.ca ? `<p class="msg">Last corporate action: ${esc(r.ca)}</p>` : ''}</td></tr>` : ''}`; }).join('') : `<tr><td class="tl" colspan="9">No borrower bids on your shares in ${esc(cur.month)} right now.</td></tr>`}</tbody>
       </table></div>
       ${none.length ? `<details class="slb-none"><summary>Your shares not in ${esc(cur.month)} SLB (${none.length})</summary><p>${none.map(h=>`${esc(h.name)} <span class="sname">${esc(h.sym)} · ${q(h.qty)}</span>`).join(' · ')}</p></details>` : ''}`;
   } else if(!SLB.busy && !SLB.err){ body = `<p class="msg">${sv && (sv.series||[]).length ? 'A new month has started: getting the next two months from NSE…' : 'Loading…'}</p>`; }
@@ -5853,6 +5985,10 @@ function subscribeLive(){
     if(!typing) renderAll(); else { renderIdx(); if(document.activeElement.id==='q'){ renderSummary(); renderTable(); } }   // keep the order current while searching
     renderAsof();
   }, ()=>{});
+  DB.collection('slblend').onSnapshot(snap=>{
+    SLBL.lend = snap.docs.map(d=>({id:d.id, ...thaw(d.data())}));
+    if(view==='slbm') renderSlbm(); else renderTable();
+  }, ()=>{});
   DB.doc('live/slbm').onSnapshot(s=>{
     SLB.saved = s.exists ? thaw(s.data()) : null;
     if(view==='slbm') renderSlbm();
@@ -7218,7 +7354,7 @@ async function runBackup(){
   if(BK.busy) return; BK.busy = true;
   const btn = document.getElementById('bk-btn'); if(btn){ btn.disabled = true; btn.textContent = 'Preparing…'; }
   try{
-    const COLLS = ['portfolios','mptx','trades','contracts','corpactions','corpsuggest','meta','audits','live','valuations','support','pxclose','chartcache'];
+    const COLLS = ['portfolios','mptx','trades','contracts','corpactions','corpsuggest','meta','audits','live','valuations','support','pxclose','chartcache','slblend'];
     const docs = {};
     for(const c of COLLS){ bkSet(`Reading ${c}…`); const m = await bkReadColl(c); for(const id in m) docs[c+'/'+id] = m[id]; }
     const ids = [...new Set(Object.entries(docs).filter(([p])=>p.startsWith('contracts/')).map(([,v])=>v && v.pdf && v.pdf.id).filter(Boolean))];
@@ -8736,6 +8872,38 @@ function applySide(){
 applySide();
 
 const toTop = () => { try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){} };
+/* Investment-type tabs: drag left/right with the mouse to scroll. A drag of more
+   than a few pixels swallows the click that follows, so it doesn't switch tabs. */
+(function(){
+  let drag = null, moved = false;
+  document.addEventListener('pointerdown', e=>{
+    if(e.pointerType !== 'mouse' || e.button !== 0) return;
+    const box = e.target.closest('.atabs');
+    if(!box || box.scrollWidth <= box.clientWidth) return;
+    drag = {box, x:e.clientX, left:box.scrollLeft, id:e.pointerId}; moved = false;
+  });
+  document.addEventListener('pointermove', e=>{
+    if(!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if(!moved && Math.abs(dx) < 5) return;
+    if(!moved){ moved = true; drag.box.classList.add('dragging'); try{ drag.box.setPointerCapture(drag.id); }catch(err){} }
+    drag.box.scrollLeft = drag.left - dx;
+    e.preventDefault();
+  });
+  const end = e=>{
+    if(!drag || (e && e.pointerId !== drag.id)) return;
+    drag.box.classList.remove('dragging');
+    try{ drag.box.releasePointerCapture(drag.id); }catch(err){}
+    drag = null;
+    if(moved) setTimeout(()=>{ moved = false; }, 0);
+  };
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+  document.addEventListener('click', e=>{
+    if(moved && e.target.closest('.atabs')){ e.stopPropagation(); e.preventDefault(); moved = false; }
+  }, true);
+  document.addEventListener('dragstart', e=>{ if(e.target.closest && e.target.closest('.atabs')) e.preventDefault(); });
+})();
 document.addEventListener('click', e=>{
   if(e.target.closest('#side-toggle')){
     collapsed = !collapsed; applySide(); PANEL.autoSide = false; panelRelayout();
@@ -8772,6 +8940,8 @@ document.addEventListener('click', e=>{
     updateCharts(); return; }
   const pr = e.target.closest('tbody tr[data-pf]');
   if(pr){ setView(pr.dataset.pf); toTop(); return; }
+  const srow = e.target.closest('tbody tr[data-slbmrow]');
+  if(srow && !e.target.closest('a,button,input,select')){ const k = srow.dataset.slbmrow; SLBM_OPEN.has(k) ? SLBM_OPEN.delete(k) : SLBM_OPEN.add(k); SLBL.del = ''; renderTable(); return; }
   const frow = e.target.closest('tbody tr[data-fnorow]');
   if(frow && !e.target.closest('a,button,input,select')){ const k = frow.dataset.fnorow; FNO_OPEN.has(k) ? FNO_OPEN.delete(k) : FNO_OPEN.add(k); renderTable(); return; }
   const mrow = e.target.closest('tbody tr[data-mtfrow]');
@@ -8785,7 +8955,8 @@ document.addEventListener('keydown', e=>{
   const row = e.target.closest && e.target.closest('tbody tr[tabindex]');
   if(row && (e.key==='Enter' || e.key===' ')){
     e.preventDefault();
-    if(row.dataset.fnorow){ const k = row.dataset.fnorow; FNO_OPEN.has(k) ? FNO_OPEN.delete(k) : FNO_OPEN.add(k); renderTable(); }
+    if(row.dataset.slbmrow){ const k = row.dataset.slbmrow; SLBM_OPEN.has(k) ? SLBM_OPEN.delete(k) : SLBM_OPEN.add(k); renderTable(); }
+    else if(row.dataset.fnorow){ const k = row.dataset.fnorow; FNO_OPEN.has(k) ? FNO_OPEN.delete(k) : FNO_OPEN.add(k); renderTable(); }
     else if(row.dataset.mtfrow){ const k = row.dataset.mtfrow; MTF_OPEN.has(k) ? MTF_OPEN.delete(k) : MTF_OPEN.add(k); renderTable(); }
     else if(row.dataset.key) toggleRow(row.dataset.type, row.dataset.key);
     else if(row.dataset.pf) setView(row.dataset.pf);

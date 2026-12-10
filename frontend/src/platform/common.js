@@ -2,7 +2,7 @@
    which offers `window.claude.use(name)`; this project provides the same calls itself. */
 
 export const COLLECTIONS = ['portfolios', 'mptx', 'trades', 'contracts', 'corpactions', 'corpsuggest', 'meta',
-  'audits', 'live', 'valuations', 'support', 'pxclose', 'chartcache', 'cnpass'];
+  'audits', 'live', 'valuations', 'support', 'pxclose', 'chartcache', 'cnpass', 'slblend'];
 
 export const clone = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
 export const parentOf = path => path.split('/').slice(0, -1).join('/');
